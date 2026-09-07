@@ -134,7 +134,8 @@ esac
 # Report warnings to Claude if any
 if [[ -n "$warnings" ]]; then
   hook_emit_context PostToolUse "📋 Convention Check ($FILE_PATH):
-$(printf '%b' "$warnings")📖 참고: ~/.claude/CONVENTIONS.md"
+$(printf '%b' "$warnings")
+📖 참고: ~/.claude/CONVENTIONS.md"
 fi
 
 exit 0
