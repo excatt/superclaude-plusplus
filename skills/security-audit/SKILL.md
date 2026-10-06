@@ -20,6 +20,12 @@ pentest, threat model, OWASP, security scan
 
 Do NOT use for: performance optimization, code style review
 
+**Division of labour with built-ins**: Claude Code ships `/security-review` (diff-level
+OWASP-class review) and the `security-guidance` plugin (edit-time pattern warnings).
+Run those first for classic web vulnerabilities; this skill adds what they do not
+cover — STRIDE threat modelling, the LLM/AI attack surface (prompt injection, tool-call
+validation, skill supply chain) and dependency posture.
+
 ## Dynamic Context
 
 Project dependencies:

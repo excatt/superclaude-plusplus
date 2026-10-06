@@ -51,7 +51,7 @@ Assess difficulty before starting any task; branch protocol depth based on diffi
 - `/confidence-check`: Required
 - Analysis: Full → Planning: Full + checkpoints → Implement → Mid-checkpoint (50%) → Full verification
 - Two-Stage Review: Stage 1 + Stage 2 + Cascade Impact Review
-- Additional references: `optional/REASONING_TEMPLATES.md`, `optional/CONTEXT_BUDGET.md`
+- Additional references: `optional/REASONING_TEMPLATES.md`
 
 ### Difficulty Misjudgment Recovery
 - Started as Simple but grew complex → Upgrade to Medium, record progress
@@ -90,6 +90,9 @@ Mechanical skill activation is handled by the `UserPromptSubmit` hook
 
 ### Stage 2: Code Quality Review
 **Purpose**: Verify implementation quality (only after Stage 1 passes)
+
+**Mechanism**: run the built-in `/code-review` on the diff (it reports structured
+findings). This section only sets the severity policy and the confidence filter.
 
 | Severity | Action |
 |------|------|
@@ -245,5 +248,6 @@ Condition patterns, anti-patterns, and the `/loop` vs `/goal` decision table:
 ## Session Protocols
 **Priority**: 🟢
 
-- **Note**: `/note <content>` persists memos across sessions.
-- Structured session snapshots for long tasks: `optional/PROTOCOLS.md`.
+- Memory is the harness's built-in auto memory (`~/.claude/projects/<slug>/memory/`,
+  `/memory` to view). Nothing framework-specific to save by hand.
+- Cross-project reusable patterns → `/learn`. Layout: `optional/PROTOCOLS.md`.

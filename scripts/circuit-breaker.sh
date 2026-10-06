@@ -27,11 +27,10 @@ session_id="$(hook_session_id)"
 stop_context="$(hook_json_get '.last_assistant_message')"
 [[ -z "$stop_context" ]] && exit 0
 
-# State lives with the project when we know it, else under ~/.claude.
-project_dir="$(hook_json_get '.cwd')"
-[[ -d "${project_dir:-}" ]] || project_dir="$HOME/.claude"
-STATE_DIR="${project_dir}/.claude/state"
-[[ "$project_dir" == "$HOME/.claude" ]] && STATE_DIR="$HOME/.claude/state"
+# State lives under ~/.claude/state (never inside the project: a hook must
+# not leave untracked files in every repository it runs in). Entries are
+# keyed by session_id, so one file serves every project.
+STATE_DIR="$HOME/.claude/state"
 ERROR_LOG="${STATE_DIR}/error-history.log"
 mkdir -p "$STATE_DIR" 2>/dev/null || exit 0
 

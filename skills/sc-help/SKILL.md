@@ -1,10 +1,12 @@
 ---
-name: help
+name: sc-help
 description: List available framework skills and their functionality
 user-invocable: true
 ---
 
-# Command Reference
+# SuperClaude++ Skill Reference
+
+(`sc-help`: the bare `/help` is Claude Code's own command.)
 
 The authoritative skill list (names + descriptions) is auto-injected by the
 harness every session — enumerate that when the user asks what is available.
@@ -23,7 +25,6 @@ display only — no execution.
 | `/gap-analysis` | Design-vs-implementation Match Rate (PDCA Check) |
 | `/feature-planner` | Phase-based feature planning |
 | `/learn` | Extract and save session patterns |
-| `/note` | Persist memos across sessions |
 | `/fix-pr` | Collect PR review comments and fix |
 | `/config-doctor` | Framework configuration diagnosis |
 | `/eval-harness` | Eval-driven development for AI features |
@@ -35,17 +36,19 @@ stress-test) · `/security-audit` · `/react-best-practices` ·
 `/python-best-practices` · `/composition-patterns` · `/web-design-guidelines`
 
 ## Design & Frontend
-`/ui-ux-pro-max` (design intelligence) · `/frontend-design` ·
-`/impeccable` + 17 sub-commands (`/shape`, `/layout`, `/typeset`, `/colorize`,
+`/ui-ux-pro-max` (design intelligence) · `/impeccable` + 17 sub-commands (`/shape`, `/layout`, `/typeset`, `/colorize`,
 `/animate`, `/delight`, `/polish`, `/critique`, `/design-audit`, `/harden`,
 `/optimize`, `/clarify`, `/distill`, `/quieter`, `/bolder`, `/adapt`,
-`/overdrive`) · `/theme-factory` · `/brand-guidelines` · `/canvas-design` ·
-`/algorithmic-art`
+`/overdrive`) · `/frontend-design`
 
-## Documents & Tooling
-`/pdf` · `/pptx` · `/xlsx` · `/docx` · `/internal-comms` · `/artifacts-builder` ·
-`/slack-gif-creator` · `/mcp-builder` · `/skill-creator` · `/webapp-testing` ·
-`/agent-browser` · `/pytest-runner` · `/uv-package`
+## Tooling
+`/pytest-runner` · `/uv-package`
+
+Document, design-asset and MCP-builder skills (`docx` `pdf` `pptx` `xlsx`
+`skill-creator` `mcp-builder` `theme-factory` `brand-guidelines` `canvas-design`
+`algorithmic-art` `internal-comms` `slack-gif-creator` `web-artifacts-builder`) and
+browser automation (`claude-in-chrome`, `run`) ship with Claude Code itself as
+`anthropic-skills:*` / built-ins — v3.4 removed the vendored copies.
 
 ## Removed in v3.0
 Generic topic guides (architecture, caching, docker, GraphQL, naming, ...) and

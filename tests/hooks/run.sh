@@ -110,7 +110,8 @@ run_hook circuit-breaker.sh "$TMP/s1.json"; o2="$OUT"
 run_hook circuit-breaker.sh "$TMP/s1.json"; o3="$OUT"
 [[ -z "$o1" && -z "$o2" ]] && ok "silent on 1st and 2nd occurrence" || bad "early trip: $o1 / $o2"
 [[ "$(json_get "$o3" .decision)" == "block" ]] && ok "trips on 3rd identical error" || bad "3rd: $o3"
-grep -q '^[0-9]*|[^|]*|sess-A|TypeError' "$TMP/cwd/.claude/state/error-history.log" && ok "log key is the normalized error line, not the JSON envelope" || bad "log: $(head -1 "$TMP/cwd/.claude/state/error-history.log")"
+grep -q '^[0-9]*|[^|]*|sess-A|TypeError' "$TMP/home/.claude/state/error-history.log" && ok "log key is the normalized error line, not the JSON envelope" || bad "log: $(head -1 "$TMP/home/.claude/state/error-history.log")"
+[[ -e "$TMP/cwd/.claude" ]] && bad "wrote state into the project directory" || ok "no .claude/state written into the project"
 sed "s|__CWD__|$TMP/cwd|; s|sess-A|sess-B|" "$FX/stop-error.json" > "$TMP/s2.json"
 run_hook circuit-breaker.sh "$TMP/s2.json"
 [[ -z "$OUT" ]] && ok "another session's identical error does not trip" || bad "cross-session leak: $OUT"
@@ -130,19 +131,6 @@ mkdir -p "$TMP/home/.claude/projects/-proj"; T="$TMP/home/.claude/projects/-proj
 printf '%s\n' '{"message":{"role":"user","content":"first ask"}}' '{"message":{"role":"user","content":"second ask"}}' > "$T"
 sed "s|__TRANSCRIPT__|$T|" "$FX/stop-transcript.json" | HOME="$TMP/home" python3 "$SCRIPTS/session-summary.py"
 [[ -f "$TMP/home/.claude/projects/-proj/memory/last-session.md" ]] && ok "writes memory/last-session.md next to transcript" || bad "summary not written"
-
-echo "▶ PreToolUse: suggest-compact.sh"
-for _ in $(seq 1 49); do run_hook suggest-compact.sh "$FX/pretooluse-edit.json"; done
-[[ -z "$OUT" ]] && ok "silent at 49 calls" || bad "premature: $OUT"
-run_hook suggest-compact.sh "$FX/pretooluse-edit.json"
-[[ "$(json_get "$OUT" .hookSpecificOutput.hookEventName)" == "PreToolUse" ]] && ok "emits PreToolUse additionalContext at threshold 50 (counter persists per session)" || bad "stdout: $OUT"
-[[ -f "$TMP/home/.claude/state/tool-counter-sess-A" ]] && ok "counter file keyed by session_id" || bad "counter file missing"
-
-echo "▶ UserPromptSubmit: pre-compact-note.sh"
-run_hook pre-compact-note.sh "$FX/userprompt-compact.json"
-[[ "$(json_get "$OUT" .hookSpecificOutput.hookEventName)" == "UserPromptSubmit" ]] && ok "emits UserPromptSubmit additionalContext on /compact" || bad "stdout: $OUT"
-run_hook pre-compact-note.sh "$FX/userprompt-plain.json"
-[[ -z "$OUT" ]] && ok "silent on ordinary prompt" || bad "$OUT"
 
 echo
 echo "passed: $pass  failed: $fail"

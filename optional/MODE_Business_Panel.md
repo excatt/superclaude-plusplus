@@ -12,7 +12,7 @@ Multi-expert business analysis mode with adaptive interaction strategies and int
 
 ### Mode Activation
 - **Primary Trigger**: `/business-panel` command
-- **References**: [`BUSINESS_PANEL_EXAMPLES.md`](BUSINESS_PANEL_EXAMPLES.md) (usage scenarios), [`BUSINESS_SYMBOLS.md`](BUSINESS_SYMBOLS.md) (symbol system for compressed output)
+- **References**: [`BUSINESS_PANEL_EXAMPLES.md`](BUSINESS_PANEL_EXAMPLES.md) (usage scenarios)
 - **Auto-Activation**: Business document analysis, strategic planning requests
 - **Context Integration**: Works with all personas and MCP servers
 

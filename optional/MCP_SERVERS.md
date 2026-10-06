@@ -20,7 +20,7 @@ Unified MCP server matrix. Provides each server's purpose, triggers, and selecti
 | Morphllm | `Edit` with `replace_all`, or `/batch` for multi-file |
 | Playwright | `claude-in-chrome` skill, `/agent-browser`, `/webapp-testing` |
 | Sequential | `--think` / `--think-hard` (built-in extended reasoning) |
-| Serena | `Grep` / `Read`; session memos via `/note` |
+| Serena | `Grep` / `Read`; session memos via built-in auto memory |
 | Tavily | `WebSearch` |
 
 ## Quick Selection Matrix

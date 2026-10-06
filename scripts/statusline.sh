@@ -6,21 +6,12 @@ STATUSLINE_VERSION="1.3.1"
 
 input=$(cat)
 
-# Get the directory where this statusline script is located
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-LOG_FILE="${SCRIPT_DIR}/statusline.log"
-TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')
 
 # ---- check jq availability ----
 HAS_JQ=0
 if command -v jq >/dev/null 2>&1; then
   HAS_JQ=1
 fi
-
-# ---- logging (lightweight: trigger line only) ----
-{
-  echo "[$TIMESTAMP] Status line triggered (cc-statusline v${STATUSLINE_VERSION})"
-} >> "$LOG_FILE" 2>/dev/null
 
 # ---- color helpers (force colors for Claude Code) ----
 use_color=1
@@ -322,14 +313,6 @@ TODOS_DIR="$HOME/.claude/todos"
 # - per-render cost jq calls removed
 # - ccusage CLI (node) invocation removed
 
-
-# ---- log extracted data ----
-{
-  echo "[$TIMESTAMP] Extracted: dir=${current_dir:-}, model=${model_name:-}(${model_id:-}), version=${model_version:-}, git=${git_branch:-}, context=${context_pct:-}, cost=${cost_usd:-}, cost_ph=${cost_per_hour:-}, tokens=${tot_tokens:-}, tpm=${tpm:-}, session_pct=${session_pct:-}, vim=${vim_mode:-}, agent=${agent_name:-}, api_ms=${api_duration_ms:-}, ctx_in=${ctx_input_tokens:-}, ctx_out=${ctx_output_tokens:-}, cache_r=${ctx_cache_read:-}, cache_c=${ctx_cache_creation:-}"
-  if [ "$HAS_JQ" -eq 0 ]; then
-    echo "[$TIMESTAMP] Note: Context, tokens, and session info require jq for full functionality"
-  fi
-} >> "$LOG_FILE" 2>/dev/null
 
 # ---- Claude Code update check (native install) ----
 check_cc_update() {

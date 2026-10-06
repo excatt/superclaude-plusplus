@@ -54,9 +54,9 @@ line is prompt context; it has to earn its place.
 ### Where it goes
 | Learning type | Destination |
 |---------------|-------------|
-| Reusable across projects (library quirk, debugging technique) | `~/.claude/skills/learned/<name>.md` (this skill) |
+| Reusable across projects (library quirk, debugging technique) | `~/.claude/skills/<name>/SKILL.md` (this skill) |
 | Project-specific command, gotcha, module relationship | Project `CLAUDE.md` (team) or `CLAUDE.local.md` (personal, gitignored) — one line per concept, `<command or pattern>` - `<why>` |
-| Must survive compaction in *this* session only | `/note` |
+| Must survive compaction in *this* session only | Built-in auto memory (`~/.claude/projects/<slug>/memory/`) |
 
 ---
 
@@ -102,7 +102,7 @@ Select patterns to save [1,2,3 or all]:
 ```
 📝 Generating skill document...
 
-File: ~/.claude/skills/learned/nextauth-prisma-session-type.md
+File: ~/.claude/skills/nextauth-prisma-session-type/SKILL.md
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # NextAuth + Prisma Session Type Extension
 
@@ -146,12 +146,14 @@ View saved skill? [y/N]
 ## Learned Skills Storage
 
 ### Storage Location
+One directory per learned skill, so the harness discovers it like any other
+skill (a flat `.md` under a shared folder is never loaded):
 ```
-~/.claude/skills/learned/
-├── nextauth-prisma-session-type.md
-├── supabase-rls-debugging.md
-├── react-hydration-mismatch-fix.md
-└── vercel-edge-function-timeout.md
+~/.claude/skills/
+├── nextauth-prisma-session-type/SKILL.md
+├── supabase-rls-debugging/SKILL.md
+├── react-hydration-mismatch-fix/SKILL.md
+└── vercel-edge-function-timeout/SKILL.md
 ```
 
 ### Skill File Structure
@@ -159,6 +161,7 @@ View saved skill? [y/N]
 ---
 name: pattern-name
 description: Brief description
+source: learn
 learned_at: 2025-01-26
 source_project: project-name
 tags: [nextauth, prisma, typescript]
@@ -215,7 +218,7 @@ Related documentation, resource links
     "auto_approve": false
   },
   "storage": {
-    "path": "~/.claude/skills/learned/",
+    "path": "~/.claude/skills/",
     "max_skills": 100
   },
   "filters": {
@@ -262,7 +265,7 @@ Saved skills auto-referenced when similar problems occur:
 🔍 Similar pattern detected
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 Previously learned pattern available:
-- nextauth-prisma-session-type.md
+- nextauth-prisma-session-type
 
 Apply? [y/N]
 ```

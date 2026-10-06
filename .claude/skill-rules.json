@@ -25,8 +25,6 @@
       "triggers": {
         "prompt_patterns": [
           "implement",
-          "create",
-          "build",
           "구현",
           "만들어",
           "개발해",
@@ -53,8 +51,6 @@
           "다 됐",
           "커밋",
           "검증해",
-          "확인해줘",
-          "체크해",
           "PR 올려"
         ]
       },
@@ -66,13 +62,10 @@
       "triggers": {
         "prompt_patterns": [
           "refactor",
-          "delete",
           "large change",
           "리팩토링",
-          "삭제",
           "대규모 변경",
           "백업해",
-          "저장해",
           "위험한 작업"
         ]
       },
@@ -83,9 +76,8 @@
       "mode": "auto",
       "triggers": {
         "prompt_patterns": [
-          "리뷰",
-          "review",
-          "검토해"
+          "(리뷰|review|검토).*(react|컴포넌트|\\.tsx\\b|\\.jsx\\b)",
+          "(react|컴포넌트|\\.tsx\\b|\\.jsx\\b).*(리뷰|review|검토)"
         ],
         "file_patterns": [
           "*.jsx",
@@ -99,9 +91,8 @@
       "mode": "auto",
       "triggers": {
         "prompt_patterns": [
-          "리뷰",
-          "review",
-          "검토해"
+          "(리뷰|review|검토).*(python|파이썬|\\.py\\b)",
+          "(python|파이썬|\\.py\\b).*(리뷰|review|검토)"
         ],
         "file_patterns": [
           "*.py"
@@ -411,6 +402,6 @@
     "suggestion_level": "all",
     "max_auto_per_session": 15,
     "rejected_skills_cooldown": -1,
-    "log_file": ".claude/state/skill-activation.log"
+    "log_file": "~/.claude/state/skill-activation.log"
   }
 }

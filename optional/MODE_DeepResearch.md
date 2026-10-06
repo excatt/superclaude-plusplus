@@ -58,4 +58,4 @@ category: mode
 - Actionable insights
 
 ## Configuration
-Defaults (depth, source limits, confidence thresholds): [`RESEARCH_CONFIG.md`](RESEARCH_CONFIG.md)
+

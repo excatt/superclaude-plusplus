@@ -1,7 +1,8 @@
-# SuperClaude++ v3.3
+# SuperClaude++ v3.4
 
 ## Language
-- **ALWAYS respond in Korean (한글)**
+Response language is the harness `language` setting (`config/settings.json`:
+`한국어`), not a rule here. What the setting does not cover:
 - Code comments/variables: English
 - Technical terms: English when common (WebSocket, API, etc.)
 - Korean fluency (조사/어미 보존, 번역투 방지): `fluent-korean` output style
@@ -57,7 +58,6 @@ AI 에이전트가 읽는 디자인 시스템 문서 ([Google Stitch format](htt
 - `GOAL_PATTERNS.md` — `/goal` condition patterns, anti-patterns, `/loop` vs `/goal`
 - `OVERENGINEERING_TRAPS.md` — Build Ladder application rules + rung 3 native-feature catalog
 - `REASONING_TEMPLATES.md` — structured reasoning (debugging, architecture, performance)
-- `CONTEXT_BUDGET.md` — context budget management
 - `WORKER_TEMPLATES.md` — worker agent prompt templates
-- `PROTOCOLS.md` — session save/restore protocols
+- `PROTOCOLS.md` — learning protocol, built-in memory layout
 - `PROJECT_RULES.md` — Dockerfile/CI patterns, security checklist

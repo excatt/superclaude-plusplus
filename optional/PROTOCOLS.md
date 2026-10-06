@@ -1,52 +1,32 @@
 # Session Protocols
 
-Detailed protocols for session management, learning, and memory.
+Learning protocol and where memory lives. Session memos, compaction notes and
+project context are the harness's built-in memory now — nothing here duplicates it.
 
-## Note Protocol
-**Priority**: 🟡 **Triggers**: Long sessions, context loss risk
+## Memory (built-in)
+**Priority**: 🟢
 
-| Section | Purpose | Lifetime |
-|---------|---------|----------|
-| Priority Context | Core info | Permanent (500 chars) |
-| Working Memory | Temp notes | 7 days |
-| MANUAL | Permanent info | Never deleted |
+| Need | Mechanism |
+|------|-----------|
+| Facts about the user, project, feedback, references | Auto memory: `~/.claude/projects/<slug>/memory/<name>.md` (frontmatter `type: user | feedback | project | reference`), indexed by `MEMORY.md`. `/memory` views it |
+| What the last session did | `memory/last-session.md`, written by the `session-summary.py` Stop hook into the same directory |
+| Team rules | `./CLAUDE.md`, `.claude/rules/` |
+| Personal project rules | `./CLAUDE.local.md` |
+| Context lost to compaction | The harness summarizes before compacting; durable facts belong in auto memory, not in a notepad |
 
-**Commands**: `/note <content>`, `/note --priority`, `/note --manual`, `/note --show`
-**Auto-Suggest**: At 50+ messages or 70%+ context usage
+"기억해", "저장해", "remember this" → write to auto memory (the harness's own
+format), never to an ad-hoc file.
 
 ## Learning Protocol
 **Priority**: 🟢 **Triggers**: After solving complex problems
 
 **Save Criteria** (must meet all):
 1. Non-Googleable: Not findable in a 5-minute search
-2. Project-Specific: Specific to this codebase
-3. Hard-Won: Actual debugging effort involved
-4. Actionable: Includes specific files, lines, code
+2. Hard-Won: Actual debugging effort involved
+3. Actionable: Includes specific files, lines, code
+4. Reusable beyond this project — otherwise it is a project memory, not a skill
 
-**Storage**: `~/.claude/skills/learned/`
+**Storage**: `~/.claude/skills/<name>/SKILL.md` — a real skill directory, so the
+harness lists it next session (a bare `.md` under a shared folder is not discovered).
+Frontmatter `source: learn` marks it for `/learn --list`.
 **Auto-Suggest**: On error resolution, after 3+ attempts before success, keywords like "해결/찾았다/solved"
-
-## Memory Management
-**Priority**: 🟢 **Triggers**: Important information discovered, pattern learned
-
-### Auto Memory (built-in)
-Claude auto-records to `~/.claude/projects/<project>/memory/`:
-- Project patterns, debugging insights, architecture notes, preferences
-
-### Explicit Save
-- On "기억해", "저장해", "remember this" requests → record to Auto Memory
-- Use `/memory` command to view/edit
-
-### CLAUDE.md Hierarchy
-| Purpose | Location |
-|---------|----------|
-| Team rules | `./CLAUDE.md`, `.claude/rules/` |
-| Personal global | `~/.claude/CLAUDE.md` |
-| Personal project | `./CLAUDE.local.md` |
-
-## Templates
-| Template | Used by |
-|----------|---------|
-| `templates/notepad.md` | `/note` — initial `.claude/notepad.md` |
-| `templates/session.template.md` | Session snapshot (Session Save/Restore above) |
-| `templates/context.template.md` | Initial `.claude/context.md` for a new project |

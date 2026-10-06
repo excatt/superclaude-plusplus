@@ -24,11 +24,15 @@ lists the built-in fallback for each.
 
 ## Analysis Depth
 
-| Flag | Tokens | Triggers | Enables |
-|------|--------|----------|---------|
-| `--think` | ~4K | Medium complexity | Sequential |
-| `--think-hard` | ~10K | Architecture analysis | Sequential + Context7 |
-| `--ultrathink` | ~32K | System redesign | All MCP |
+Extended thinking is always on (`alwaysThinkingEnabled` in `config/settings.json`),
+so these flags no longer buy a token budget. They remain as **intent hints** that
+raise the effort the model spends before acting:
+
+| Flag | Hint | Typical use |
+|------|------|-------------|
+| `--think` | Reason before acting | Medium complexity |
+| `--think-hard` | Reason across modules, weigh alternatives | Architecture analysis |
+| `--ultrathink` | Exhaustive: enumerate options, pre-mortem each | System redesign |
 
 ---
 
@@ -38,7 +42,7 @@ lists the built-in fallback for each.
 |------|-------------|
 | `--delegate [auto\|files\|folders]` | Sub-agent parallel processing |
 | `--concurrency [n]` | Max concurrent tasks (1-15) |
-| `--loop` | Iterative improvement cycle |
+| `--loop` | Iterative improvement cycle. Prefer the built-in `/loop` (interval or self-paced) and `/goal` (condition-based); see `GOAL_PATTERNS.md` |
 | `--iterations [n]` | Number of improvement cycles (1-10) |
 | `--validate` | Pre-execution risk assessment |
 | `--safe-mode` | Maximum verification, conservative execution |

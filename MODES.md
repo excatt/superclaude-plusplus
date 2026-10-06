@@ -30,5 +30,4 @@ selection): `optional/FLAGS.md`
 ## Progressive Context Loading
 
 Load context incrementally by task difficulty (Simple → RULES.md essentials
-only | Medium → +1-2 optional files | Complex → +REASONING_TEMPLATES,
-CONTEXT_BUDGET). Details: `optional/CONTEXT_BUDGET.md`
+only | Medium → +1-2 optional files | Complex → +REASONING_TEMPLATES).

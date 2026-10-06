@@ -18,17 +18,21 @@ import time
 from pathlib import Path
 
 RULES_FILENAME = ".claude/skill-rules.json"
-DEFAULT_LOG_PATH = ".claude/state/skill-activation.log"
+# Activation log lives under ~/.claude/state — never inside the project, so a
+# hook run never leaves an untracked .claude/state/ in every repository.
+DEFAULT_LOG_PATH = "~/.claude/state/skill-activation.log"
 LOG_MAX_LINES = 500      # rotate when the log grows past this ...
 LOG_KEEP_LINES = 250     # ... keeping only the newest entries
 
 
 def load_rules(project_dir: str) -> dict | None:
-    """Load skill rules from project dir, then fall back to ~/.claude/."""
-    candidates = [
-        Path(project_dir) / RULES_FILENAME,
-        Path.home() / ".claude" / "skill-rules.json",
-    ]
+    """Load skill rules: project .claude/, then SC_SKILL_RULES (set by the
+    plugin's hooks.json to the plugin's own copy), then ~/.claude/."""
+    candidates = [Path(project_dir) / RULES_FILENAME]
+    env_rules = os.environ.get("SC_SKILL_RULES", "")
+    if env_rules:
+        candidates.append(Path(os.path.expanduser(env_rules)))
+    candidates.append(Path.home() / ".claude" / "skill-rules.json")
     for path in candidates:
         if path.is_file():
             try:
@@ -252,6 +256,15 @@ def evaluate_conditions(conditions: list[str], project_dir: str) -> bool:
     return True
 
 
+def resolve_log_path(log_file: str) -> Path:
+    """Absolute paths and ~ are honoured; a bare relative path goes under
+    ~/.claude/state (the project directory is never written to)."""
+    expanded = Path(os.path.expanduser(log_file))
+    if expanded.is_absolute():
+        return expanded
+    return Path.home() / ".claude" / "state" / expanded.name
+
+
 def match_rules(
     prompt: str,
     rules_data: dict,
@@ -265,8 +278,7 @@ def match_rules(
     """
     rules = rules_data.get("rules", [])
     settings = rules_data.get("settings", {})
-    log_rel = settings.get("log_file", DEFAULT_LOG_PATH)
-    log_path = Path(project_dir) / log_rel
+    log_path = resolve_log_path(settings.get("log_file", DEFAULT_LOG_PATH))
     max_auto = settings.get("max_auto_per_session", 10)
 
     activations, session_auto = read_log(log_path, session_id)

@@ -17,6 +17,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "skill-matcher.py"
 
+# The activation log lives under ~/.claude/state; point HOME at a scratch dir so
+# tests never read or write the real one (and never share cooldowns with it).
+os.environ["HOME"] = tempfile.mkdtemp()
+
 spec = importlib.util.spec_from_file_location("skill_matcher", SCRIPT)
 sm = importlib.util.module_from_spec(spec)
 assert spec.loader is not None
@@ -107,9 +111,11 @@ class MatchRulesTests(unittest.TestCase):
 
     def test_log_entry_has_session_and_rotates(self):
         d = make_project({})
-        log = Path(d) / ".claude" / "state" / "skill-activation.log"
+        log = Path(d) / "state" / "skill-activation.log"
         r = rules({"skill": "x", "mode": "suggest", "triggers": {"prompt_patterns": ["hi"]}})
+        r["settings"]["log_file"] = str(log)
         sm.match_rules("hi", r, d, "sess-1")
+        self.assertFalse((Path(d) / ".claude" / "state").exists())  # never inside the project
         entry = json.loads(log.read_text().splitlines()[-1])
         self.assertEqual(entry["session_id"], "sess-1")
         # rotation
@@ -119,14 +125,40 @@ class MatchRulesTests(unittest.TestCase):
         self.assertEqual(len(log.read_text().splitlines()), sm.LOG_KEEP_LINES)
 
 
+class LogPathTests(unittest.TestCase):
+    def test_relative_log_file_goes_under_home_state(self):
+        self.assertEqual(sm.resolve_log_path(".claude/state/x.log"),
+                         Path.home() / ".claude" / "state" / "x.log")
+
+    def test_absolute_and_tilde_honoured(self):
+        self.assertEqual(sm.resolve_log_path("/tmp/a.log"), Path("/tmp/a.log"))
+        self.assertEqual(sm.resolve_log_path("~/.claude/state/b.log"),
+                         Path.home() / ".claude" / "state" / "b.log")
+
+    def test_env_rules_path(self):
+        d = tempfile.mkdtemp()
+        rules_file = Path(d) / "rules.json"
+        rules_file.write_text(json.dumps(rules({"skill": "x", "mode": "suggest",
+                                                 "triggers": {"prompt_patterns": ["hi"]}})))
+        os.environ["SC_SKILL_RULES"] = str(rules_file)
+        try:
+            loaded = sm.load_rules(tempfile.mkdtemp())
+        finally:
+            del os.environ["SC_SKILL_RULES"]
+        self.assertEqual(loaded["rules"][0]["skill"], "x")
+
+
 class EndToEndTests(unittest.TestCase):
     def test_hook_payload_roundtrip(self):
         d = make_project(rules({"skill": "tdd", "mode": "suggest",
                                 "message": "💡 /tdd?",
                                 "triggers": {"prompt_patterns": ["test"]}}))
         payload = json.dumps({"prompt": "write a test", "cwd": d, "session_id": "e2e"})
+        home = tempfile.mkdtemp()
         out = subprocess.run([sys.executable, str(SCRIPT)], input=payload, text=True,
-                             capture_output=True, env={**os.environ, "CLAUDE_PROJECT_DIR": d})
+                             capture_output=True,
+                             env={**os.environ, "CLAUDE_PROJECT_DIR": d, "HOME": home})
+        self.assertTrue((Path(home) / ".claude" / "state" / "skill-activation.log").exists())
         self.assertEqual(out.returncode, 0)
         self.assertIn("/tdd", out.stdout)
 

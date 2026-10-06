@@ -6,7 +6,7 @@
 - Symbol operations: rename, extract, move functions/classes
 - Project-wide code navigation and exploration
 - Multi-language projects requiring LSP integration
-- Session lifecycle: Serena memory load/save, project activation (the v1 `/sc:load`/`/sc:save` commands were removed in v2.0 — use `/note` for framework-level session memos)
+- Session lifecycle: Serena memory load/save, project activation (the v1 `/sc:load`/`/sc:save` commands were removed in v2.0 — the harness's built-in auto memory covers session memos)
 - Memory-driven development workflows
 - Large codebase analysis (>50 files, complex architecture)
 
@@ -26,7 +26,7 @@
 "rename getUserData function everywhere" → Serena (symbol operation with dependency tracking)
 "find all references to this class" → Serena (semantic search and navigation)
 "load my project context" → Serena (memory read with project activation)
-"save my current work session" → `/note` (framework) or Serena memory write
+"save my current work session" → built-in auto memory (`/memory`) or Serena memory write
 "update all console.log to logger" → Morphllm (pattern-based replacement)
 "create a login form" → Magic (UI component generation)
 ```
