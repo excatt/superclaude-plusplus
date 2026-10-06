@@ -145,7 +145,7 @@ SETTINGS_DST="$GLOBAL_DIR/settings.json"
 if [[ -f "$SETTINGS_SRC" ]]; then
   set +e
   python3 - "$SETTINGS_SRC" "$SETTINGS_DST" "$HOME" "$DRY_RUN" <<'PY'
-import json, os, pathlib, sys
+import copy, json, os, pathlib, sys
 
 src, dst, home, dry_run = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4] == "true"
 
@@ -197,20 +197,28 @@ for key, policy in NESTED_POLICY.items():
         merged[key] = policy(project[key], existing[key])
 preserved = [k for k in existing if k not in project]
 for key in preserved:
-    merged[key] = existing[key]
+    merged[key] = copy.deepcopy(existing[key])   # never alias: the hook filter below mutates
 
 # v3.3 installed framework hooks as settings hooks pointing at ~/.claude/scripts/.
 # The plugin's hooks.json ships them now; leaving them would fire every hook twice.
 FRAMEWORK_SCRIPT_DIR = "/.claude/scripts/"
+V33_ECHO_PREFIXES = ("echo '📋 서브에이전트", "echo '⚠️ .env", "echo '🔧 설정", "echo 'SuperClaude++ v")
+
+def is_v33_framework_hook(h):
+    cmd = str(h.get("command", ""))
+    if FRAMEWORK_SCRIPT_DIR in cmd and "statusline.sh" not in cmd:
+        return True
+    if cmd.startswith(V33_ECHO_PREFIXES):
+        return True
+    return h.get("type") == "prompt" and "Two-Stage Review" in str(h.get("prompt", ""))
+
 dropped_hooks = 0
 hooks = merged.get("hooks")
 if isinstance(hooks, dict):
     for event in list(hooks):
         groups = []
         for group in hooks[event]:
-            kept = [h for h in group.get("hooks", [])
-                    if not (FRAMEWORK_SCRIPT_DIR in str(h.get("command", ""))
-                            and "statusline.sh" not in str(h.get("command", "")))]
+            kept = [h for h in group.get("hooks", []) if not is_v33_framework_hook(h)]
             dropped_hooks += len(group.get("hooks", [])) - len(kept)
             if kept:
                 groups.append({**group, "hooks": kept})
