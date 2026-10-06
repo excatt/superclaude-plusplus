@@ -115,9 +115,12 @@ for name in adapt agent-browser algorithmic-art animate artifacts-builder audit 
             document-skills learned; do
   remove_path "skills/$name" "skills come from the plugin"
 done
-# Root files moved/removed in earlier versions.
+# Root files moved/removed in earlier versions, plus whole-repo copies the v2.0
+# installer dropped into ~/.claude (README, CHANGELOG, templates/, root plugin.json …).
 for file in FLAGS.md CONTEXTS.md MCP_SERVERS.md KNOWLEDGE.md optional/KNOWLEDGE.md optional/PATTERNS.md \
-            optional/CONTEXT_BUDGET.md optional/RESEARCH_CONFIG.md optional/BUSINESS_SYMBOLS.md notepad.md; do
+            optional/CONTEXT_BUDGET.md optional/RESEARCH_CONFIG.md optional/BUSINESS_SYMBOLS.md notepad.md \
+            plugin.json hooks.json README.md NOTICE.md CHANGELOG.md templates \
+            statusline.sh statusline.sh.bak statusline.log scripts/statusline.log scripts/__pycache__; do
   remove_path "$file" "removed from framework"
 done
 
