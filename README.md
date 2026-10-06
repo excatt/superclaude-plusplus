@@ -149,8 +149,9 @@ Two-Stage Review ── Stage 1 스펙 준수 → Stage 2 코드 품질(내장 /
 | **Design & Frontend** (20) | `ui-ux-pro-max` `frontend-design` + Impeccable 18 (`impeccable` 엔트리 + `shape` `layout` `typeset` `colorize` `animate` `delight` `polish` `critique` `design-audit` `harden` `optimize` `clarify` `distill` `quieter` `bolder` `adapt` `overdrive`) |
 | **Tooling** (3) | `pytest-runner` `uv-package` `sc-help` |
 
-`/sc-help`가 전체 목록을 보여줍니다(`/help`는 Claude Code 자체 명령). 플러그인으로 설치하면
-스킬은 `superclaude-plusplus:<name>` 네임스페이스에 들어갑니다.
+`/sc-help`가 전체 목록을 보여줍니다. 플러그인 스킬의 정식 이름은 `superclaude-plusplus:<name>`이고,
+다른 명령과 겹치지 않으면 `/<name>`만으로도 호출됩니다. 겹치면 기존 명령이 이깁니다 — `help`를
+`sc-help`로 바꾼 이유입니다(`/help`는 Claude Code 자체 명령).
 
 ### Agents (9개)
 
@@ -334,7 +335,7 @@ superclaude-plusplus/
 ├── CONTEXT.md                     # 도메인 어휘 사전 (/grill-with-docs가 갱신)
 ├── NOTICE.md                      # 서드파티 출처·라이선스·미채택 사유
 ├── CHANGELOG.md
-├── config/settings.json           # 권한, statusLine, language, 플러그인 선언 (훅 없음)
+├── config/settings.json           # 권한, statusLine, language, Agent Teams env, 플러그인 선언 (훅 없음)
 ├── .claude/skill-rules.json       # 스킬 자동 활성화 규칙 23개
 ├── skills/                        # 44개 (각 SKILL.md)
 ├── agents/                        # 9개 (frontmatter: model, tools, maxTurns, effort, isolation)

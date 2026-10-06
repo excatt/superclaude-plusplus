@@ -116,9 +116,8 @@ After Phase 2 (SCAFFOLD) user approval, the engineer can hand off Phase 3 (IMPLE
 - Worktree auto-cleanup when no changes present
 
 ### Agent Teams Integration
-When Agent Teams is available in the running Claude Code (teammate events such as
-`TeammateIdle` exist; older builds gated it behind `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`,
-which the framework no longer sets):
+When `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` is set (`config/settings.json` `env`; Agent Teams
+is still experimental and off by default as of Claude Code 2.1.290):
 - TEAM phase: Team Lead autonomously spawns team members
 - `team-implementer` (worktree isolation) + `team-reviewer` (read-only, opus) combination
 - Autonomous coordination through shared task lists
