@@ -133,9 +133,10 @@ done
 #   permissions.defaultMode     → global wins (per-machine preference)
 #   extraKnownMarketplaces,
 #   enabledPlugins, env         → dict union, project wins on shared keys
-#   hooks                       → global kept, MINUS entries that point at
-#                                 ~/.claude/scripts/ (v3.3 framework hooks; the
-#                                 plugin's hooks.json provides them now)
+#   hooks                       → global kept, MINUS the v3.3 framework entries
+#                                 (known script names under ~/.claude/scripts/,
+#                                 the echo banners, the Two-Stage prompt hook);
+#                                 the plugin's hooks.json provides them now
 #   statusLine                  → project replaces (framework-owned)
 echo ""
 echo "=== Settings.json ==="
@@ -201,12 +202,19 @@ for key in preserved:
 
 # v3.3 installed framework hooks as settings hooks pointing at ~/.claude/scripts/.
 # The plugin's hooks.json ships them now; leaving them would fire every hook twice.
-FRAMEWORK_SCRIPT_DIR = "/.claude/scripts/"
+# Only the scripts this framework itself used to install are removed; a user's
+# own ~/.claude/scripts/<something>.sh hook is left alone.
+V33_FRAMEWORK_SCRIPTS = (
+    "auto-format.sh", "circuit-breaker.sh", "console-log-check.sh", "convention-check.sh",
+    "evaluate-session.sh", "injection-scanner.py", "pre-compact-note.sh", "session-summary.py",
+    "skill-matcher.py", "suggest-compact.sh", "todo-continuation.sh", "type-check.sh",
+    "post-write-check.sh", "pre-compact-save.sh", "checklist.sh",
+)
 V33_ECHO_PREFIXES = ("echo '📋 서브에이전트", "echo '⚠️ .env", "echo '🔧 설정", "echo 'SuperClaude++ v")
 
 def is_v33_framework_hook(h):
     cmd = str(h.get("command", ""))
-    if FRAMEWORK_SCRIPT_DIR in cmd and "statusline.sh" not in cmd:
+    if any(f"/.claude/scripts/{name}" in cmd for name in V33_FRAMEWORK_SCRIPTS):
         return True
     if cmd.startswith(V33_ECHO_PREFIXES):
         return True

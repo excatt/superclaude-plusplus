@@ -257,12 +257,19 @@ def evaluate_conditions(conditions: list[str], project_dir: str) -> bool:
 
 
 def resolve_log_path(log_file: str) -> Path:
-    """Absolute paths and ~ are honoured; a bare relative path goes under
-    ~/.claude/state (the project directory is never written to)."""
+    """The log always lands under ~/.claude/state.
+
+    skill-rules.json can come from the project being worked on (untrusted), so
+    its log_file is never allowed to name a path outside that directory: a
+    relative path or anything that resolves elsewhere is reduced to its
+    basename inside ~/.claude/state.
+    """
+    state_dir = (Path.home() / ".claude" / "state").resolve()
     expanded = Path(os.path.expanduser(log_file))
-    if expanded.is_absolute():
-        return expanded
-    return Path.home() / ".claude" / "state" / expanded.name
+    candidate = (expanded if expanded.is_absolute() else state_dir / expanded.name).resolve()
+    if candidate.parent == state_dir and candidate.name:
+        return candidate
+    return state_dir / (expanded.name or "skill-activation.log")
 
 
 def match_rules(
