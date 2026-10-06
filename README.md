@@ -311,7 +311,7 @@ bash scripts/config-doctor.sh   # 에이전트/스킬 frontmatter, skill-rules �
                                 #   timeout 단위, 버전·개수 정합, 문서 참조, 심볼릭 링크, bash -n/py_compile/shellcheck,
                                 #   claude plugin validate
 bash tests/hooks/run.sh         # 실제 이벤트 JSON 픽스처로 훅 계약 검증 (23건, jq 없이도 통과)
-python3 -m unittest tests/test_skill_matcher.py   # glob·지연 순회·세션 상한·쿨다운·로그 경로 (13건)
+python3 -m unittest tests/test_skill_matcher.py   # glob·지연 순회·세션 상한·쿨다운·로그 고정 경로 (12건)
 claude plugin test .            # mod 테스트 (hooks/register.test.ts, 엔진 위에서 실행)
 bash scripts/lint.sh            # 위 전부 + shellcheck = .github/workflows/ci.yml과 동일
 ```

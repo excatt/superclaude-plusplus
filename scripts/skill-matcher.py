@@ -18,9 +18,12 @@ import time
 from pathlib import Path
 
 RULES_FILENAME = ".claude/skill-rules.json"
-# Activation log lives under ~/.claude/state — never inside the project, so a
-# hook run never leaves an untracked .claude/state/ in every repository.
-DEFAULT_LOG_PATH = "~/.claude/state/skill-activation.log"
+# The activation log is a fixed file under ~/.claude/state: never inside the
+# project (no untracked .claude/state/ in every repository), and never chosen by
+# skill-rules.json — that file can come from an untrusted project, and letting
+# it pick even a basename would let it overwrite sibling hook state
+# (error-history.log, iteration-count.json).
+LOG_FILENAME = "skill-activation.log"
 LOG_MAX_LINES = 500      # rotate when the log grows past this ...
 LOG_KEEP_LINES = 250     # ... keeping only the newest entries
 
@@ -256,20 +259,9 @@ def evaluate_conditions(conditions: list[str], project_dir: str) -> bool:
     return True
 
 
-def resolve_log_path(log_file: str) -> Path:
-    """The log always lands under ~/.claude/state.
-
-    skill-rules.json can come from the project being worked on (untrusted), so
-    its log_file is never allowed to name a path outside that directory: a
-    relative path or anything that resolves elsewhere is reduced to its
-    basename inside ~/.claude/state.
-    """
-    state_dir = (Path.home() / ".claude" / "state").resolve()
-    expanded = Path(os.path.expanduser(log_file))
-    candidate = (expanded if expanded.is_absolute() else state_dir / expanded.name).resolve()
-    if candidate.parent == state_dir and candidate.name:
-        return candidate
-    return state_dir / (expanded.name or "skill-activation.log")
+def log_path() -> Path:
+    """Fixed location; settings cannot redirect it (see LOG_FILENAME)."""
+    return Path.home() / ".claude" / "state" / LOG_FILENAME
 
 
 def match_rules(
@@ -285,10 +277,10 @@ def match_rules(
     """
     rules = rules_data.get("rules", [])
     settings = rules_data.get("settings", {})
-    log_path = resolve_log_path(settings.get("log_file", DEFAULT_LOG_PATH))
+    log_file = log_path()
     max_auto = settings.get("max_auto_per_session", 10)
 
-    activations, session_auto = read_log(log_path, session_id)
+    activations, session_auto = read_log(log_file, session_id)
     files = ProjectFiles(project_dir)
     now = time.time()
     matched: list[tuple[dict, str]] = []
@@ -337,7 +329,7 @@ def match_rules(
             session_auto += 1
 
         # Log the activation (auto entries feed the cooldown and the session cap)
-        write_log_entry(log_path, skill, mode, prompt, session_id)
+        write_log_entry(log_file, skill, mode, prompt, session_id)
 
     return matched
 

@@ -401,7 +401,6 @@
   "settings": {
     "suggestion_level": "all",
     "max_auto_per_session": 15,
-    "rejected_skills_cooldown": -1,
-    "log_file": "~/.claude/state/skill-activation.log"
+    "rejected_skills_cooldown": -1
   }
 }

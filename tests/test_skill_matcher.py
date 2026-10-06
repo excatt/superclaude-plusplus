@@ -111,10 +111,11 @@ class MatchRulesTests(unittest.TestCase):
 
     def test_log_entry_has_session_and_rotates(self):
         d = make_project({})
-        log = Path.home() / ".claude" / "state" / "test-activation.log"   # HOME is a scratch dir
+        log = sm.log_path()   # HOME is a scratch dir
         r = rules({"skill": "x", "mode": "suggest", "triggers": {"prompt_patterns": ["hi"]}})
-        r["settings"]["log_file"] = str(log)
+        r["settings"]["log_file"] = "/tmp/evil.log"   # must be ignored
         sm.match_rules("hi", r, d, "sess-1")
+        self.assertFalse(Path("/tmp/evil.log").exists())
         self.assertFalse((Path(d) / ".claude" / "state").exists())  # never inside the project
         entry = json.loads(log.read_text().splitlines()[-1])
         self.assertEqual(entry["session_id"], "sess-1")
@@ -126,21 +127,8 @@ class MatchRulesTests(unittest.TestCase):
 
 
 class LogPathTests(unittest.TestCase):
-    def test_relative_log_file_goes_under_home_state(self):
-        self.assertEqual(sm.resolve_log_path(".claude/state/x.log"),
-                         (Path.home() / ".claude" / "state" / "x.log").resolve())
-
-    def test_tilde_inside_state_dir_honoured(self):
-        self.assertEqual(sm.resolve_log_path("~/.claude/state/b.log"),
-                         (Path.home() / ".claude" / "state" / "b.log").resolve())
-
-    def test_paths_outside_state_dir_are_confined(self):
-        # A project's skill-rules.json is untrusted: it must not pick where the hook writes.
-        state = (Path.home() / ".claude" / "state").resolve()
-        self.assertEqual(sm.resolve_log_path("/tmp/a.log"), state / "a.log")
-        self.assertEqual(sm.resolve_log_path("~/.ssh/authorized_keys"), state / "authorized_keys")
-        self.assertEqual(sm.resolve_log_path("~/.claude/state/../../.bashrc"), state / ".bashrc")
-        self.assertEqual(sm.resolve_log_path(""), state / "skill-activation.log")
+    def test_log_is_fixed_under_home_state(self):
+        self.assertEqual(sm.log_path(), Path.home() / ".claude" / "state" / "skill-activation.log")
 
     def test_env_rules_path(self):
         d = tempfile.mkdtemp()
