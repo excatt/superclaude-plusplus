@@ -125,24 +125,23 @@ LLM이 토큰 절약을 위해 한국어를 압축할 때 발생하는 조사 �
 
 ## Anthropic 공개 스킬 (anthropics/skills)
 
-[anthropics/skills](https://github.com/anthropics/skills)에서 벤더링. 문서 스킬 4종은
-v3.3(2026-09-07)에 `skills/document-skills/` 중첩 위치에서 `skills/{docx,pdf,pptx,xlsx}/`로
-평탄화되었고(하네스가 중첩 스킬을 발견하지 못했음), `pptx/ooxml`은 바이트 동일한
-`docx/ooxml`로의 심볼릭 링크다.
+[anthropics/skills](https://github.com/anthropics/skills)에서 벤더링. **v3.4(2026-10-06)부터는
+`frontend-design` 하나만 남긴다** — Impeccable 18종의 계보 기준점이기 때문이다. 라이선스는
+`skills/frontend-design/LICENSE.txt`.
 
-| 스킬 | 라이선스 | 비고 |
-|------|----------|------|
-| `docx` `pdf` `pptx` `xlsx` | 각 디렉터리 `LICENSE.txt` (Proprietary) | upstream 원문 그대로 |
-| `algorithmic-art` `brand-guidelines` `canvas-design` `slack-gif-creator` `webapp-testing` `theme-factory` `internal-comms` `mcp-builder` `skill-creator` `frontend-design` | 각 디렉터리 `LICENSE.txt` | v3.3에서 누락 frontmatter·번들 자산(viewer.html, with_server.py) upstream에서 보충 |
-| `artifacts-builder` | `LICENSE.txt` | upstream 이름은 `web-artifacts-builder`; `scripts/{init,bundle}-artifact.sh`, `shadcn-components.tar.gz` v3.3에서 보충 |
+v3.3까지 함께 벤더링했던 `docx` `pdf` `pptx` `xlsx` `skill-creator` `mcp-builder` `theme-factory`
+`brand-guidelines` `canvas-design` `algorithmic-art` `internal-comms` `slack-gif-creator`
+`artifacts-builder`(upstream `web-artifacts-builder`) `webapp-testing`은 Claude Code 2.1.290이
+`anthropic-skills:*`로 직접 번들하므로 삭제했다(같은 이름이 이중으로 노출되던 문제 해소).
+`agent-browser`(vercel-labs)도 내장 `claude-in-chrome`·`run` 스킬과 겹쳐 함께 삭제.
 
 ---
 
-## Anthropic 공식 플러그인 4종 — 참조 선언 (코드 미포함)
+## Anthropic 공식 플러그인 3종 — 참조 선언 (코드 미포함)
 
 [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) 마켓플레이스의
 플러그인을 fluent-korean과 같은 방식으로 `config/settings.json`의 `extraKnownMarketplaces` +
-`enabledPlugins`에만 선언한다(v3.3, 2026-09-07). 코드는 Claude Code가 시작 시 업스트림에서
+`enabledPlugins`에만 선언한다(v3.3, 2026-09-07; `context7`은 v3.4에서 미사용으로 제거). 코드는 Claude Code가 시작 시 업스트림에서
 직접 설치하므로 본 저장소는 재배포하지 않는다. 라이선스는 각 플러그인 디렉터리의 `LICENSE`.
 
 | 플러그인 | 역할 | 이 프레임워크와의 관계 |
@@ -150,11 +149,10 @@ v3.3(2026-09-07)에 `skills/document-skills/` 중첩 위치에서 `skills/{docx,
 | `security-guidance` | Edit/Write 시 위험 패턴 경고, Stop 시 diff LLM 보안 리뷰, `git commit` 시 파일 간 데이터 흐름 추적 | 수동 `/security-audit`를 상시 계층으로 보완. 겹치는 훅 없음 |
 | `pyright-lsp` | Python 언어 서버 | 로컬 `pyright` 바이너리 필요 |
 | `typescript-lsp` | TypeScript/JavaScript 언어 서버 | 로컬 `typescript-language-server`·`typescript` 필요. 같은 역할이던 `scripts/type-check.sh` 훅은 v3.3에서 제거 |
-| `context7` | Context7 원격 MCP(로컬 설치 불필요) | `optional/MCP_SERVERS.md`가 "설치 시에만 유효"라고 적은 서버를 전역 활성화 |
 
 검토 후 **미채택**: `code-review`/`pr-review-toolkit`/`feature-dev`(Two-Stage Review·`/feature-planner`와 중복),
 `ralph-loop`(`/goal`·`todo-continuation.sh` Stop 훅과 충돌), `commit-commands`(Git 규칙 충돌 가능),
-`skill-creator`/`frontend-design`(벤더링본이 `skill-rules.json` 로컬 경로를 전제), `claude-md-management`(아래).
+`frontend-design`(벤더링본이 `skill-rules.json` 로컬 경로를 전제), `context7`(v3.4에서 제거 — 쓰지 않는 원격 MCP를 전역 활성화할 이유가 없음), `claude-md-management`(아래).
 
 ---
 

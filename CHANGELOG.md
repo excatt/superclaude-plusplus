@@ -5,6 +5,31 @@
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.0.0/)를 따르며,
 [Semantic Versioning](https://semver.org/lang/ko/)을 준수합니다.
 
+## [3.4.0] - 2026-10-06
+
+### Changed
+- **공식 Claude Code 플러그인 레이아웃으로 전환.** 루트 `plugin.json`(비표준 키 `components`/`configuration`)은 Claude Code가 읽지 않아 README의 `/plugin install github:…` 경로가 동작하지 않았다(`claude plugin details .` → "not found"). `.claude-plugin/plugin.json`(공식 매니페스트)과 `.claude-plugin/marketplace.json`(이 저장소 자체가 단일 플러그인 마켓플레이스, `source: ./`)을 추가하고, 훅을 `config/settings.json`에서 `hooks/hooks.json`으로 옮겨 `${CLAUDE_PLUGIN_ROOT}/scripts/*`로 참조. 설치는 `/plugin install superclaude-plusplus --marketplace excatt/superclaude-plusplus` 또는 체크아웃 폴더를 `claude plugin marketplace add`(폴더에서 직접 읽혀 편집 후 `/reload-plugins`만으로 반영). `claude plugin validate .` 통과.
+- **`sync-global.sh` 역할 축소.** 스킬·에이전트·훅 스크립트는 플러그인이 설치하므로 더 이상 복사하지 않는다. 남은 역할은 플러그인이 할 수 없는 것: 상시 로드 `.md` 5개(플러그인의 CLAUDE.md는 프로젝트 컨텍스트로 로드되지 않음), `optional/`, `skill-rules.json` fallback, `statusline.sh`(statusLine은 플러그인 경로를 가리킬 수 없음), `settings.json` 병합. v3.3 이전이 `~/.claude/skills|agents|scripts`에 복사한 사본과 `~/.claude/scripts/`를 가리키는 settings 훅은 플러그인과 두 번 실행되지 않도록 제거한다.
+- **첫 mod(function hooks) `hooks/register.ts`.** `attribution.text{kind: commit}` → `{ text: "" }`로 RULES.md의 "No Co-Authored-By"를 프로즈가 아니라 엔진에서 강제(커밋 트레일러가 모델에 도달하기 전에 비워짐). `session.start` → 대화형 세션에 `SuperClaude++ loaded` 토스트(InstructionsLoaded echo 훅 대체). `hooks/register.test.ts` 2건을 `claude plugin test .`가 실행하고 CI에도 추가. 타입은 `/plugin-authoring` 스킬이 쓰는 `claude-code.d.ts`(2.1.290)로 `tsc` 통과. API는 early access라 skill-matcher·circuit-breaker 등 나머지 셸 훅의 mod 전환은 다음 버전으로 미룸.
+- **훅 상태 파일을 프로젝트 밖으로.** `skill-matcher.py`가 `<project>/.claude/state/skill-activation.log`를, `circuit-breaker.sh`가 `<cwd>/.claude/state/error-history.log`를 써서 이 프레임워크를 쓰는 모든 저장소에 untracked `.claude/state/`가 생겼다(사용자 머신에서 10개 이상 확인). 둘 다 `~/.claude/state/`로 이동하고 `session_id`로 구분. `skill-rules.json` `settings.log_file`은 `~` 경로를 받으며 상대 경로는 `~/.claude/state/` 아래로 해석. 훅 테스트가 프로젝트 디렉토리에 아무것도 쓰지 않음을 단언.
+- **`skill-matcher.py` 규칙 경로.** 플러그인이 `SC_SKILL_RULES`로 자기 사본을 넘기고, 프로젝트 `.claude/skill-rules.json` → `SC_SKILL_RULES` → `~/.claude/skill-rules.json` 순으로 찾는다.
+- **자동 활성화 패턴 조임** — "검토해봐… 삭제하고" 한 문장에 `/verify` `/checkpoint` `/python-best-practices`가 동시에 auto 발동했다. `verify`에서 "검토해/확인해줘/체크해", `checkpoint`에서 "삭제/저장해/delete", `confidence-check`에서 "create/build" 제거. `react-/python-best-practices`는 리뷰 동사와 대상 언어(`react|컴포넌트|.tsx` / `python|파이썬|.py`)가 한 프롬프트에 같이 나올 때만 발동.
+- `CLAUDE.md` Language 절: 응답 언어는 `config/settings.json`의 `language` 설정이 하네스 수준에서 주입하므로 "ALWAYS respond in Korean" 재진술을 빼고 설정이 다루지 않는 것(코드 주석·기술 용어·fluent-korean)만 남김.
+- `optional/FLAGS.md` Analysis Depth: `alwaysThinkingEnabled`가 켜진 뒤로 `--think*`는 토큰 예산이 아니라 노력 수준 힌트. Sequential MCP 전제의 "Enables" 열 제거. `--loop`에 내장 `/loop`·`/goal` 우선 안내.
+- `skills/help` → `skills/sc-help` (내장 `/help`와 이름 충돌). `/learn` 저장 위치를 `~/.claude/skills/learned/<name>.md`(하네스가 스킬로 발견하지 않는 평면 파일)에서 `~/.claude/skills/<name>/SKILL.md`로 정정.
+- README 전면 갱신(설치 경로, 훅 표, mod, 메모리, 검증, 디렉토리 구조). `plugin.json` description의 "17 hooks"(README는 16)처럼 어긋나던 개수를 config-doctor가 `.claude-plugin/plugin.json`·`marketplace.json` 기준으로 검사.
+
+### Removed
+- **Claude Code가 번들하는 스킬 15종 삭제 (60 → 44, `skills/` 3.3MB → 1.1MB).** 2.1.290 세션의 스킬 목록에 `anthropic-skills:docx`처럼 같은 이름이 번들로 올라와 이중 노출되던 `docx` `pdf` `pptx` `xlsx` `skill-creator` `mcp-builder` `theme-factory` `brand-guidelines` `canvas-design` `algorithmic-art` `internal-comms` `slack-gif-creator` `artifacts-builder`(upstream `web-artifacts-builder`), 그리고 내장 `claude-in-chrome`·`run`과 겹치는 `webapp-testing` `agent-browser`. `frontend-design`은 Impeccable 계보의 기준점이라 유지.
+- **`/note` 노트패드와 컴팩션 메모 훅.** 하네스 내장 Auto Memory(`~/.claude/projects/<slug>/memory/`, `/memory`)와 컴팩션 요약 보존이 같은 일을 하므로 `skills/note`, `scripts/pre-compact-note.sh`(UserPromptSubmit), `scripts/suggest-compact.sh`(PreToolUse, 도구 호출 50회 카운터), `templates/{notepad,context.template,session.template}.md`, 루트 `notepad.md`(빈 사본), `.claude/context.md`(v3.0 이후 미갱신, 삭제된 규칙을 결정 히스토리로 보유) 삭제. `optional/PROTOCOLS.md`를 내장 메모리 레이아웃 + Learning Protocol로 재작성.
+- **stdout이 아무에게도 보이지 않던 echo 훅 4개** `SubagentStop` `FileChanged` `ConfigChange` `InstructionsLoaded` — 이 이벤트들은 평문 stdout을 컨텍스트에 주입하지 않는다(v3.3 감사가 잡은 no-op 훅과 같은 종류). 훅 이벤트 9 → 4, 훅 16 → 10.
+- 배포본에 섞여 있던 머신 로컬 값: `permissions.allow`의 `mcp__pencil`(개인 MCP), `enabledPlugins`의 `context7`(미사용). `sync-global.sh`가 글로벌 settings에서도 `context7` 선언을 걷어낸다.
+- `optional/CONTEXT_BUDGET.md`(Read 도구 설명이 이미 보장하는 부분 읽기 규칙), `optional/RESEARCH_CONFIG.md`(446줄, 아무 스크립트도 읽지 않는 YAML), `optional/BUSINESS_SYMBOLS.md`(v1 심볼 압축 체계). `optional/` 28 → 25.
+- `scripts/statusline.sh`가 렌더마다 `scripts/statusline.log`에 쓰던 로깅 2곳.
+
+### Fixed
+- `tests/hooks/run.sh` 27 → 23건(삭제된 훅 4건 제외), `tests/test_skill_matcher.py` 10 → 13건(로그 경로 해석, `SC_SKILL_RULES`, 프로젝트 디렉토리 비오염).
+
 ## [3.3.0] - 2026-09-07
 
 ### Fixed
@@ -1022,6 +1047,7 @@ Claude 5 세대(Fable/Opus 5)의 하네스·모델 내재화 행동과 중복되
 
 | 버전 | 날짜 | 주요 변경 |
 |------|------|----------|
+| 3.4.0 | 2026-10-06 | 공식 플러그인 레이아웃(.claude-plugin/, hooks/hooks.json, 자체 마켓플레이스), 첫 mod(attribution.text), 번들 중복 스킬 15종·/note·no-op 훅 제거(60→44 스킬, 16→10 훅), 훅 상태 파일을 ~/.claude/state로 |
 | 3.3.0 | 2026-09-07 | 훅 계약 전면 수정 (stdin JSON/additionalContext/decision:block), sync-global 스크립트·스킬 설치, config-doctor.sh, 훅 테스트+CI |
 | 3.2.0 | 2026-08-20 | fluent-korean output style 참조 선언 통합 |
 | 3.1.1 | 2026-08-11 | sync-global.sh settings.json 최상위 키 병합 |

@@ -24,7 +24,15 @@ Orchestrator는 Task를 만들고 Agent를 spawn하고 결과를 종합하는 �
 
 ### Hook
 
-Claude Code 라이프사이클의 특정 이벤트(`UserPromptSubmit`, `PreToolUse`, `PostToolUse` 등)에 자동 실행되는 셸 스크립트. `settings.json`에 등록되며 Claude의 prompt가 아니라 *시스템 수준*에서 강제된다. v2.0의 "system-enforced" 패러다임의 근간이다.
+Claude Code 라이프사이클의 특정 이벤트(`UserPromptSubmit`, `PreToolUse`, `PostToolUse` 등)에 자동 실행되는 셸 스크립트. 플러그인의 `hooks/hooks.json`에 등록되며 Claude의 prompt가 아니라 *시스템 수준*에서 강제된다. v2.0의 "system-enforced" 패러다임의 근간이다. 상태는 항상 `~/.claude/state/`에 두고 프로젝트 디렉토리에는 쓰지 않는다.
+
+### Mod (Function Hooks)
+
+Claude Code 엔진 안에서 도는 TypeScript 훅 모듈(`hooks/register.ts`). Hook이 stdin JSON을 받는 *외부 프로세스*라면, Mod는 엔진 이벤트(`attribution.text`, `prompt.submit`, `tool.call`, `session.start` …)를 `($, e, next)` 시그니처로 직접 가로채 결과를 바꾸는 *내부 훅*이다. `claude plugin validate`가 정적으로, `claude plugin test`가 엔진 위에서 검증한다. Hook으로는 불가능한 것(커밋 트레일러 편집, 시스템 프롬프트 섹션 조작, 상태바·토스트)을 담당한다. API는 early access.
+
+### Plugin
+
+이 저장소의 배포 단위. `.claude-plugin/plugin.json`이 매니페스트이고 `skills/` `agents/` `hooks/`가 자동 발견된다. 같은 폴더의 `.claude-plugin/marketplace.json`이 저장소를 단일 플러그인 마켓플레이스로 만든다. 플러그인은 `CLAUDE.md`·`settings.json`·statusLine을 설치하지 못하므로 그 부분만 `sync-global.sh`가 `~/.claude/`에 둔다.
 
 ### Harness Mode
 
@@ -93,7 +101,7 @@ Agent 실행 시 git worktree를 따로 만들어 메인 작업 트리와 격리
 ### NOT-skills (혼동 방지)
 
 - `CLAUDE.md`, `RULES.md`, `MODES.md` 등 — **framework 문서**다. Skill이 아니다.
-- `circuit-breaker.sh` 같은 hook 스크립트 — **Hook**이지 Skill이 아니다.
+- `circuit-breaker.sh` 같은 hook 스크립트 — **Hook**이지 Skill이 아니다. `hooks/register.ts`는 **Mod**다.
 - `business-panel-experts` — **Agent**(다중 페르소나 패널)지 Skill이 아니다. (그러나 `/business-panel`은 Skill이다 — Agent를 호출하는 Skill.)
 
 ### 도메인 헷갈리기 쉬운 짝
@@ -107,3 +115,4 @@ Agent 실행 시 git worktree를 따로 만들어 메인 작업 트리와 격리
 | Verification (Iron Law) | Goal Soft Check | Iron Law는 hard evidence 요구, Soft Check는 작은 모델의 추정. |
 | Two-Stage Review Stage 1 | Stage 2 | Stage 1은 스펙 정합, Stage 2는 코드 품질. |
 | MCP Server | Tool | Server가 Tool을 묶어 노출한다. |
+| Hook | Mod | Hook은 stdin JSON을 받는 외부 셸 프로세스, Mod는 엔진 안의 TypeScript 훅. |
