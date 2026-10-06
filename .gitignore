@@ -24,3 +24,6 @@ __pycache__/
 .claude/state/
 .claude/agent-memory/
 scripts/__pycache__/
+
+# Engine-written type declarations beside a loaded mod (plugin-authoring)
+.claude-plugin/types/

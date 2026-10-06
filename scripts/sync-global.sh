@@ -1,14 +1,18 @@
 #!/usr/bin/env bash
-# Sync project framework files to global ~/.claude/
+# Sync to ~/.claude/ the pieces a Claude Code plugin cannot install.
 # Usage: bash scripts/sync-global.sh [--dry-run]
 #
-# Direction: project (source of truth) → global (~/.claude/)
-# Syncs: framework .md files, optional/*.md
-#        scripts/ (hook scripts + lib/, made executable)
-#        agents/*.md, skills/<name>/ (only the skills this repo ships —
-#          user-installed skills/agents in ~/.claude are left alone)
-#        .claude/skill-rules.json
-#        settings.json (top-level MERGE + ~ path expansion — global-only keys survive)
+# Skills, agents, hook scripts and the function-hooks module are installed by
+# the plugin itself (/plugin install superclaude-plusplus --marketplace
+# excatt/superclaude-plusplus, or `claude plugin marketplace add <this folder>`
+# for a live checkout). This script covers the rest:
+#   CLAUDE.md RULES.md PRINCIPLES.md MODES.md CONVENTIONS.md  → ~/.claude/   (a plugin's CLAUDE.md is not loaded)
+#   optional/*.md                                             → ~/.claude/optional/
+#   .claude/skill-rules.json                                  → ~/.claude/skill-rules.json (skill-matcher fallback)
+#   scripts/statusline.sh                                     → ~/.claude/scripts/statusline.sh (statusLine cannot point into a plugin)
+#   config/settings.json                                      → ~/.claude/settings.json (MERGE, machine-local keys survive)
+# and removes what v3.3 and earlier copied into ~/.claude (skills/, agents/,
+# scripts/, settings hooks pointing at ~/.claude/scripts/) so nothing fires twice.
 
 set -euo pipefail
 
@@ -21,6 +25,7 @@ DRY_RUN=false
 
 synced=0
 skipped=0
+removed=0
 
 sync_file() {
   local src="$1" dst="$2" label="$3"
@@ -47,40 +52,19 @@ sync_file() {
   synced=$((synced + 1))
 }
 
-# sync_tree <src_dir> <dst_dir> <label>
-# Mirrors ONE directory (files added/updated/removed inside it). Used per
-# skill / per script so that neighbours the repo does not own are untouched.
-sync_tree() {
-  local src="$1" dst="$2" label="$3"
-
-  if [[ ! -d "$src" ]]; then
-    echo "  SKIP  $label (not found in project)"
-    skipped=$((skipped + 1))
-    return
-  fi
-
-  if [[ -d "$dst" ]] && diff -rq "$src" "$dst" > /dev/null 2>&1; then
-    skipped=$((skipped + 1))
-    return
-  fi
-
+remove_path() {
+  local rel="$1" why="$2"
+  [[ -e "$GLOBAL_DIR/$rel" || -L "$GLOBAL_DIR/$rel" ]] || return 0
   if $DRY_RUN; then
-    echo "  WOULD $label/"
+    echo "  WOULD-RM  $rel ($why)"
   else
-    mkdir -p "$dst"
-    if command -v rsync > /dev/null 2>&1; then
-      rsync -a --delete --exclude '__pycache__' "$src/" "$dst/"
-    else
-      rm -rf "$dst"
-      cp -R "$src" "$dst"
-      find "$dst" -name '__pycache__' -type d -prune -exec rm -rf {} + 2>/dev/null || true
-    fi
-    echo "  SYNC  $label/"
+    rm -rf "${GLOBAL_DIR:?}/$rel"
+    echo "  RM    $rel ($why)"
   fi
-  synced=$((synced + 1))
+  removed=$((removed + 1))
 }
 
-# --- Framework files (always-resident set, v3.0) ---
+# --- Framework files (always-resident set) ---
 echo "=== Framework Files ==="
 for file in CLAUDE.md RULES.md PRINCIPLES.md MODES.md CONVENTIONS.md; do
   sync_file "$PROJECT_DIR/$file" "$GLOBAL_DIR/$file" "$file"
@@ -94,78 +78,65 @@ for src in "$PROJECT_DIR"/optional/*.md; do
   sync_file "$src" "$GLOBAL_DIR/$file" "$file"
 done
 
-# --- Hook scripts (settings.json hooks point at ~/.claude/scripts/*) ---
+# --- Skill rules fallback + statusline ---
 echo ""
-echo "=== Scripts ==="
-for src in "$PROJECT_DIR"/scripts/*.sh "$PROJECT_DIR"/scripts/*.py; do
-  file="scripts/$(basename "$src")"
-  sync_file "$src" "$GLOBAL_DIR/$file" "$file"
-done
-sync_tree "$PROJECT_DIR/scripts/lib" "$GLOBAL_DIR/scripts/lib" "scripts/lib"
-if ! $DRY_RUN; then
-  chmod +x "$GLOBAL_DIR"/scripts/*.sh "$GLOBAL_DIR"/scripts/*.py 2>/dev/null || true
-fi
-
-# --- Agents ---
-echo ""
-echo "=== Agents ==="
-for src in "$PROJECT_DIR"/agents/*.md; do
-  file="agents/$(basename "$src")"
-  sync_file "$src" "$GLOBAL_DIR/$file" "$file"
-done
-
-# --- Skills (per-skill mirror; skills not shipped by this repo are kept) ---
-echo ""
-echo "=== Skills ==="
-skill_count=0
-for src in "$PROJECT_DIR"/skills/*/; do
-  src="${src%/}"
-  [[ -f "$src/SKILL.md" ]] || continue
-  name="$(basename "$src")"
-  sync_tree "$src" "$GLOBAL_DIR/skills/$name" "skills/$name"
-  skill_count=$((skill_count + 1))
-done
-echo "  ($skill_count skills checked)"
-
-# --- Skill auto-activation rules (skill-matcher.py fallback path) ---
-echo ""
-echo "=== Skill Rules ==="
+echo "=== Skill Rules / Status Line ==="
 sync_file "$PROJECT_DIR/.claude/skill-rules.json" "$GLOBAL_DIR/skill-rules.json" "skill-rules.json"
+sync_file "$PROJECT_DIR/scripts/statusline.sh" "$GLOBAL_DIR/scripts/statusline.sh" "scripts/statusline.sh"
+$DRY_RUN || chmod +x "$GLOBAL_DIR/scripts/statusline.sh" 2>/dev/null || true
 
-# --- Stale root files (moved to optional/ or removed in v3.0) ---
+# --- Copies older versions put into ~/.claude (now shipped by the plugin) ---
 echo ""
-echo "=== Stale Files ==="
-# Root .md files moved to optional/ (v3.0) and scripts removed in v3.3.
+echo "=== Stale Copies (plugin ships these now) ==="
+# Hook scripts v3.3 synced into ~/.claude/scripts/ (statusline.sh stays).
+for file in auto-format.sh circuit-breaker.sh config-doctor.sh console-log-check.sh \
+            convention-check.sh evaluate-session.sh injection-scanner.py lint.sh \
+            pre-compact-note.sh session-summary.py skill-matcher.py suggest-compact.sh \
+            sync-global.sh todo-continuation.sh type-check.sh post-write-check.sh \
+            pre-compact-save.sh checklist.sh; do
+  remove_path "scripts/$file" "hook scripts come from the plugin"
+done
+remove_path "scripts/lib" "hook scripts come from the plugin"
+# Agents this repo shipped (v3.0–v3.3).
+for file in business-panel-experts codebase-gc deep-research-agent generator harness-worker \
+            security-engineer team-implementer team-reviewer validator; do
+  remove_path "agents/$file.md" "agents come from the plugin"
+done
+# Skills this repo shipped (v3.3: 60; v3.4 removed the ones Claude Code bundles).
+for name in adapt agent-browser algorithmic-art animate artifacts-builder audit bolder \
+            brainstorm brand-guidelines build-fix business-panel canvas-design checkpoint \
+            clarify colorize composition-patterns confidence-check config-doctor critique \
+            delight design-audit devils-advocate distill docx eval-harness feature-planner \
+            fix-pr frontend-design gap-analysis grill-with-docs harden help impeccable \
+            internal-comms layout learn mcp-builder note optimize overdrive pdf polish pptx \
+            pytest-runner python-best-practices quieter react-best-practices sc-help \
+            security-audit shape skill-creator slack-gif-creator tdd theme-factory typeset \
+            ui-ux-pro-max uv-package verify web-design-guidelines webapp-testing xlsx \
+            document-skills learned; do
+  remove_path "skills/$name" "skills come from the plugin"
+done
+# Root files moved/removed in earlier versions.
 for file in FLAGS.md CONTEXTS.md MCP_SERVERS.md KNOWLEDGE.md optional/KNOWLEDGE.md optional/PATTERNS.md \
-            scripts/post-write-check.sh scripts/pre-compact-save.sh scripts/checklist.sh scripts/type-check.sh; do
-  if [[ -f "$GLOBAL_DIR/$file" ]]; then
-    if $DRY_RUN; then
-      echo "  WOULD-RM  $file (removed from framework)"
-    else
-      rm "$GLOBAL_DIR/$file"
-      echo "  RM    $file (removed from framework)"
-    fi
-  fi
+            optional/CONTEXT_BUDGET.md optional/RESEARCH_CONFIG.md optional/BUSINESS_SYMBOLS.md notepad.md; do
+  remove_path "$file" "removed from framework"
 done
 
-# --- Settings.json (merge, not overwrite; expand ~ to $HOME) ---
+# --- Settings.json (merge, not overwrite) ---
 #
-# Unlike the .md files above, settings.json is NOT a blind copy. The global file
-# legitimately carries machine-local keys the project does not define (model
-# selection, notification toggles, permission-prompt preferences). A plain copy
-# silently deletes them.
+# The global file legitimately carries machine-local keys the project does not
+# define (model, notification toggles, permission prompts, other plugins'
+# hooks). A plain copy would delete them.
 #
-# Merge rule: per TOP-LEVEL key — project wins where it defines a key, global-only
-# keys are preserved. A few keys hold machine-local state INSIDE them and get a
-# nested policy instead of wholesale replacement:
+# Merge rule: per TOP-LEVEL key — project wins where it defines a key,
+# global-only keys are preserved. Nested policies:
 #   permissions.allow / .deny   → union (global entries kept)
 #   permissions.defaultMode     → global wins (per-machine preference)
 #   extraKnownMarketplaces,
 #   enabledPlugins, env         → dict union, project wins on shared keys
-#   hooks (and everything else) → project replaces (framework-owned)
-# Every replaced/preserved key is reported, so nothing changes silently.
-# Consequence: a key deleted from the project settings lingers in global until
-# removed by hand.
+#   hooks                       → global kept, MINUS entries that point at
+#                                 ~/.claude/scripts/ (v3.3 framework hooks; the
+#                                 plugin's hooks.json provides them now)
+#   statusLine                  → project replaces (framework-owned)
 echo ""
 echo "=== Settings.json ==="
 SETTINGS_SRC="$PROJECT_DIR/config/settings.json"
@@ -220,7 +191,6 @@ NESTED_POLICY = {
     "env": merge_dict_union,
 }
 
-# Project order first, then global-only keys — deterministic across runs.
 merged = dict(project)
 for key, policy in NESTED_POLICY.items():
     if key in project and isinstance(project[key], dict) and isinstance(existing.get(key), dict):
@@ -228,6 +198,33 @@ for key, policy in NESTED_POLICY.items():
 preserved = [k for k in existing if k not in project]
 for key in preserved:
     merged[key] = existing[key]
+
+# v3.3 installed framework hooks as settings hooks pointing at ~/.claude/scripts/.
+# The plugin's hooks.json ships them now; leaving them would fire every hook twice.
+FRAMEWORK_SCRIPT_DIR = "/.claude/scripts/"
+dropped_hooks = 0
+hooks = merged.get("hooks")
+if isinstance(hooks, dict):
+    for event in list(hooks):
+        groups = []
+        for group in hooks[event]:
+            kept = [h for h in group.get("hooks", [])
+                    if not (FRAMEWORK_SCRIPT_DIR in str(h.get("command", ""))
+                            and "statusline.sh" not in str(h.get("command", "")))]
+            dropped_hooks += len(group.get("hooks", [])) - len(kept)
+            if kept:
+                groups.append({**group, "hooks": kept})
+        if groups:
+            hooks[event] = groups
+        else:
+            del hooks[event]
+    if not hooks:
+        del merged["hooks"]
+# Plugins this repo no longer declares (context7 dropped in v3.4).
+for plugin in ("context7@claude-plugins-official",):
+    if plugin in merged.get("enabledPlugins", {}) and plugin not in project.get("enabledPlugins", {}):
+        del merged["enabledPlugins"][plugin]
+        print(f"  RM    enabledPlugins.{plugin} (no longer declared by the framework)")
 
 def canon(value):
     return json.dumps(value, sort_keys=True)
@@ -245,6 +242,8 @@ if added:
     print(f"        + added    : {', '.join(added)}")
 if replaced:
     print(f"        ~ replaced : {', '.join(replaced)}")
+if dropped_hooks:
+    print(f"        - hooks    : {dropped_hooks} v3.3 entries under ~/.claude/scripts/ removed (plugin provides them)")
 if preserved:
     print(f"        = preserved: {', '.join(preserved)} (global-only, not in project)")
 
@@ -267,7 +266,10 @@ fi
 
 echo ""
 if $DRY_RUN; then
-  echo "Dry run: $synced file(s) would be synced, $skipped skipped"
+  echo "Dry run: $synced file(s) would be synced, $removed removed, $skipped skipped"
 else
-  echo "Done: $synced file(s) synced, $skipped already up-to-date"
+  echo "Done: $synced file(s) synced, $removed removed, $skipped already up-to-date"
 fi
+echo ""
+echo "Plugin side (skills, agents, hooks, mod): /plugin install superclaude-plusplus --marketplace excatt/superclaude-plusplus"
+echo "  or, for this checkout:  claude plugin marketplace add $PROJECT_DIR && /plugin install superclaude-plusplus@superclaude-plusplus"

@@ -34,3 +34,9 @@ jobs:
 
       - name: skill-matcher unit tests
         run: python3 -m unittest tests/test_skill_matcher.py
+
+      - name: plugin manifest + mod (claude plugin validate / test)
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          claude plugin validate .
+          claude plugin test .

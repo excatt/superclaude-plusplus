@@ -17,4 +17,10 @@ echo "▶ python syntax"; python3 -m py_compile scripts/*.py || rc=1
 echo "▶ config-doctor";  bash scripts/config-doctor.sh --quiet || rc=1
 echo "▶ hook tests";     bash tests/hooks/run.sh | tail -1 || rc=1
 echo "▶ skill-matcher";  python3 -m unittest tests/test_skill_matcher.py 2>&1 | tail -1 || rc=1
+if command -v claude >/dev/null 2>&1; then
+  echo "▶ plugin test (mod)"; claude plugin test . 2>&1 | grep -E "^ *[0-9]+ (pass|fail)" || rc=1
+  claude plugin test . >/dev/null 2>&1 || rc=1
+else
+  echo "▶ plugin test: claude CLI not on PATH — skipped"
+fi
 exit $rc

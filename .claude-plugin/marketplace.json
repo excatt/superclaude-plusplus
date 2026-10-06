@@ -1,0 +1,17 @@
+{
+  "name": "superclaude-plusplus",
+  "owner": {
+    "name": "excatt"
+  },
+  "metadata": {
+    "description": "SuperClaude++ — harness-aware development framework for Claude Code",
+    "version": "3.4.0"
+  },
+  "plugins": [
+    {
+      "name": "superclaude-plusplus",
+      "source": "./",
+      "description": "Harness-aware slim development framework: 44 skills, 9 agents, hooks and a function-hooks module. Korean-first."
+    }
+  ]
+}

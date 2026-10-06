@@ -39,7 +39,6 @@ skill_total=0
 for d in skills/*/; do
   d="${d%/}"; n="$(basename "$d")"
   if [[ ! -f "$d/SKILL.md" ]]; then
-    [[ "$n" == "learned" ]] && continue   # runtime output dir for /learn
     err "$d: missing SKILL.md"; continue
   fi
   skill_total=$((skill_total+1))
@@ -81,57 +80,69 @@ sys.exit(1 if bad else 0)
 PY
 
 # ---------------------------------------------------------------- 4. hooks
-section "4. Hooks (config/settings.json)"
+section "4. Hooks (hooks/hooks.json) + statusLine (config/settings.json)"
 python3 - << 'PY' || errors=$((errors+1))
 import json, os, re, sys
 bad = 0
-s = json.load(open("config/settings.json"))
-hooks = s.get("hooks", {})
+h = json.load(open("hooks/hooks.json"))
+hooks = h.get("hooks", {})
 events = 0; entries = 0
 for event, groups in hooks.items():
     events += 1
     for g in groups:
-        for h in g.get("hooks", []):
+        for hk in g.get("hooks", []):
             entries += 1
-            cmd = h.get("command", "")
-            t = h.get("timeout")
+            cmd = hk.get("command", "")
+            t = hk.get("timeout")
             if isinstance(t, (int, float)) and t > 600:
                 print(f"  ❌ {event}: timeout {t} looks like milliseconds — the field is seconds"); bad += 1
-            for tok in cmd.split():
-                if "~/.claude/scripts/" in tok:
-                    rel = tok.replace("~/.claude/", "")
-                    if not os.path.isfile(rel):
-                        print(f"  ❌ {event}: {tok} → repo has no {rel}"); bad += 1
-                    elif not os.access(rel, os.X_OK) and not cmd.startswith("python3"):
-                        print(f"  ⚠️  {event}: {rel} is not executable")
-                    inst = os.path.expanduser(tok)
-                    if not os.path.isfile(inst):
-                        print(f"  ⚠️  {event}: {tok} not installed (run scripts/sync-global.sh)")
+            if hk.get("type") == "command" and "${CLAUDE_PLUGIN_ROOT}" not in cmd:
+                print(f"  ❌ {event}: command does not use ${{CLAUDE_PLUGIN_ROOT}} — breaks under /plugin install: {cmd}"); bad += 1
+            for rel in re.findall(r'\$\{CLAUDE_PLUGIN_ROOT\}/([^"\s]+)', cmd):
+                if not os.path.isfile(rel):
+                    print(f"  ❌ {event}: ${{CLAUDE_PLUGIN_ROOT}}/{rel} → repo has no {rel}"); bad += 1
             if "CLAUDE_FILE_PATH" in cmd or "CLAUDE_TOOL_OUTPUT" in cmd:
                 print(f"  ❌ {event}: relies on CLAUDE_* env var — Claude Code passes context on stdin"); bad += 1
+for mod in h.get("modules", []):
+    path = os.path.normpath(os.path.join("hooks", mod))
+    if not os.path.isfile(path):
+        print(f"  ❌ modules: {mod} → {path} missing"); bad += 1
+s = json.load(open("config/settings.json"))
+if "hooks" in s:
+    print("  ❌ config/settings.json still carries 'hooks' — hooks live in hooks/hooks.json (plugin)"); bad += 1
 sl = s.get("statusLine", {}).get("command", "")
 if sl:
     rel = sl.replace("~/.claude/", "")
     if "~/.claude/scripts/" not in sl or not os.path.isfile(rel):
         print(f"  ❌ statusLine → {sl} not under ~/.claude/scripts/ or missing in repo ({rel})"); bad += 1
-print(f"  · {events} events, {entries} hooks checked")
+print(f"  · {events} events, {entries} hooks, {len(h.get('modules', []))} module(s) checked")
 sys.exit(1 if bad else 0)
 PY
+if command -v claude >/dev/null 2>&1; then
+  if out="$(claude plugin validate . 2>&1)"; then
+    info "claude plugin validate: passed"
+  else
+    err "claude plugin validate failed:"; printf '%s\n' "$out" | sed 's/^/      /'
+  fi
+else
+  warn "claude CLI not on PATH — 'claude plugin validate .' skipped"
+fi
 
 # ---------------------------------------------------------------- 5. versions & counts
-section "5. Versions & counts (plugin.json / README / CHANGELOG / CLAUDE.md)"
-ver="$(python3 -c 'import json;print(json.load(open("plugin.json"))["version"])')"
+section "5. Versions & counts (.claude-plugin/plugin.json / marketplace.json / README / CHANGELOG / CLAUDE.md)"
+ver="$(python3 -c 'import json;print(json.load(open(".claude-plugin/plugin.json"))["version"])')"
+mk_ver="$(python3 -c 'import json;print(json.load(open(".claude-plugin/marketplace.json")).get("metadata",{}).get("version",""))')"
+[[ "$mk_ver" == "$ver" ]] || err "marketplace.json metadata.version $mk_ver != plugin.json $ver"
 cl_ver="$(grep -m1 -oE '^## \[[0-9]+\.[0-9]+\.[0-9]+\]' CHANGELOG.md | tr -d '#[] ')"
 [[ "$cl_ver" == "$ver" ]] || err "CHANGELOG top entry $cl_ver != plugin.json $ver"
 grep -qE "^\| $ver " CHANGELOG.md || err "CHANGELOG version table has no row for $ver"
 mm="${ver%.*}"
 grep -qE "^# SuperClaude\+\+ v${mm}" README.md || err "README title is not v$mm"
 grep -qE "^# SuperClaude\+\+ v${mm}" CLAUDE.md || err "CLAUDE.md title is not v$mm"
-grep -q "v${mm} loaded" config/settings.json || warn "InstructionsLoaded banner does not say v$mm"
 agent_total="$(ls agents/*.md | wc -l | tr -d ' ')"
 grep -qE "${skill_total}개 스킬, ${agent_total}개 에이전트" README.md || err "README headline count != ${skill_total} skills / ${agent_total} agents"
 grep -qE "### Skills \(${skill_total}개" README.md || err "README '### Skills (N개' != $skill_total"
-grep -qE "${skill_total} skills, ${agent_total} agents" plugin.json || err "plugin.json description count != ${skill_total}/${agent_total}"
+grep -qE "${skill_total} skills, ${agent_total} agents" .claude-plugin/plugin.json || err "plugin.json description count != ${skill_total}/${agent_total}"
 info "version $ver, $skill_total skills, $agent_total agents"
 
 # ---------------------------------------------------------------- 6. referenced files
@@ -155,7 +166,7 @@ info "doc references and symlinks resolved"
 section "7. Script syntax"
 for f in scripts/*.sh scripts/lib/*.sh tests/hooks/*.sh; do bash -n "$f" 2>/dev/null || err "$f: bash -n failed"; done
 for f in scripts/*.py; do python3 -m py_compile "$f" 2>/dev/null || err "$f: py_compile failed"; done
-python3 -c 'import json;json.load(open("config/settings.json"));json.load(open(".claude/skill-rules.json"));json.load(open("plugin.json"))' || err "a JSON config does not parse"
+python3 -c 'import json;[json.load(open(f)) for f in ("config/settings.json",".claude/skill-rules.json",".claude-plugin/plugin.json",".claude-plugin/marketplace.json","hooks/hooks.json")]' || err "a JSON config does not parse"
 if command -v shellcheck >/dev/null 2>&1; then
   # statusline.sh is vendored (cc-statusline) and linted upstream
   lint_targets=()

@@ -1,0 +1,15 @@
+{
+  "name": "superclaude-plusplus",
+  "version": "3.4.0",
+  "description": "Harness-aware slim development framework for Claude Code. 44 skills, 9 agents, 4 hook events (10 hooks) + 1 function-hooks module. Keeps only what the model cannot know (language, package managers, naming) and enforces the rest with hooks.",
+  "author": {
+    "name": "excatt"
+  },
+  "homepage": "https://github.com/excatt/superclaude-plusplus",
+  "repository": "https://github.com/excatt/superclaude-plusplus",
+  "license": "MIT",
+  "keywords": [
+    "framework", "skills", "agents", "hooks", "mod", "korean", "tdd",
+    "code-review", "build-ladder", "goal-command", "domain-modeling"
+  ]
+}
