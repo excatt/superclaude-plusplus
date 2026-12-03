@@ -18,7 +18,7 @@ Claude 5 세대 모델과 Claude Code 하네스는 검증 후 완료 선언, 지
 |---------|----|--------|
 | **모델이 알 수 없는 사실** | uv/pnpm 강제, 네이밍 컨벤션, 한국어 문체 계층 | `CLAUDE.md` + 4개 `.md` (상시 로드 약 2,000단어) |
 | **하네스 기본값 오버라이드** | 난이도별 프로토콜 분기, Two-Stage Review, 서지컬 변경 규칙 | `RULES.md` |
-| **결정적 기계 장치** | 스킬 자동 활성화, Circuit Breaker, 컨벤션 체크, injection 스캔, Co-Authored-By 제거 | `hooks/hooks.json` 훅 10개 + `hooks/register.ts` mod |
+| **결정적 기계 장치** | 스킬 자동 활성화, Circuit Breaker, 컨벤션 체크, injection 스캔, Co-Authored-By 제거 | `hooks/hooks.json` 훅 10개 + `hooks/register.ts` mod + `config/settings.json` `attribution` |
 
 프로세스 지식(모드, 플래그, 추론 템플릿, MCP 가이드)은 `optional/` 25개 문서와
 스킬로 내려가 필요할 때만 로드됩니다. Claude Code가 자체 번들하는 스킬(docx/pdf/pptx/xlsx,
@@ -199,8 +199,12 @@ Two-Stage Review ── Stage 1 스펙 준수 → Stage 2 코드 품질(내장 /
 
 | 이벤트 | 동작 | 대체한 것 |
 |--------|------|-----------|
-| `attribution.text` (`kind: commit`) | 커밋 트레일러를 빈 문자열로 → Co-Authored-By가 모델에 도달하기 전에 제거 | RULES.md의 프로즈 규칙 |
+| `attribution.text` (`kind: commit`) | 커밋 트레일러를 빈 문자열로 (보조 층, 아래 참고) | RULES.md의 프로즈 규칙 |
 | `session.start` | 대화형 세션에 `SuperClaude++ loaded` 토스트 | stdout이 보이지 않던 `InstructionsLoaded` echo 훅 |
+
+Co-Authored-By 제거를 실제로 강제하는 것은 `config/settings.json`의 `attribution.commit: ""` 설정입니다.
+Claude Code 2.1.335에서는 내장 플러그인이 체인 위에서 `attribution.text` 이벤트를 넘겨 이 mod 훅이
+실행되지 않았습니다. mod는 훅이 도달하는 빌드를 위한 두 번째 층입니다.
 
 **스킬 자동 활성화 규칙** (`.claude/skill-rules.json`, 발췌):
 
@@ -296,6 +300,7 @@ v3.3까지 있던 `/note` 노트패드와 컴팩션 전 메모 훅은 하네스�
 | 스킬 자동 활성화 패턴·모드·쿨다운 | `.claude/skill-rules.json` |
 | 셸 훅 추가·제거 | `hooks/hooks.json`. 새 스크립트는 `scripts/lib/hook-common.sh`를 source하고 `${CLAUDE_PLUGIN_ROOT}`로 참조 |
 | mod(function hooks) | `hooks/register.ts`. 이벤트·`$` API는 `/plugin-authoring` 스킬이 쓰는 `claude-code.d.ts`가 정본 |
+| 커밋·PR 서명 | `config/settings.json` `attribution` (`commit`, `pr`. 빈 문자열이면 숨김) |
 | 상태바 | `scripts/statusline.sh` (cc-statusline 기반) |
 | 플러그인 | `config/settings.json` `enabledPlugins` (설치는 Claude Code가 업스트림에서) |
 
@@ -332,7 +337,7 @@ superclaude-plusplus/
 │   └── marketplace.json           # 이 저장소 자체가 마켓플레이스 (source: ./)
 ├── hooks/
 │   ├── hooks.json                 # 셸 훅 10개 (${CLAUDE_PLUGIN_ROOT}/scripts/*) + modules: register.ts
-│   ├── register.ts                # mod: attribution.text(commit) 제거, session.start 토스트
+│   ├── register.ts                # mod: attribution.text(commit) 제거(보조 층), session.start 토스트
 │   └── register.test.ts           # claude plugin test
 ├── CLAUDE.md  RULES.md  PRINCIPLES.md  MODES.md  CONVENTIONS.md   # 상시 로드 (sync-global이 ~/.claude로)
 ├── CONTEXT.md                     # 도메인 어휘 사전 (/grill-with-docs가 갱신)
@@ -406,7 +411,7 @@ rm -rf ~/.claude/optional
 
 | 버전 | 핵심 |
 |------|------|
-| **3.4** (2026-10) | 공식 플러그인 레이아웃(`.claude-plugin/`, `hooks/hooks.json`, 자체 마켓플레이스)로 전환. 첫 mod(`attribution.text`). Claude Code가 번들하는 스킬 15종·`/note`·컴팩션 훅·no-op echo 훅 제거(60 → 44 스킬, 16 → 10 훅). 훅 상태 파일을 프로젝트 밖으로. 자동 활성화 패턴 조임 |
+| **3.4** (2026-10) | 공식 플러그인 레이아웃(`.claude-plugin/`, `hooks/hooks.json`, 자체 마켓플레이스)로 전환. 첫 mod(`attribution.text`). Claude Code가 번들하는 스킬 15종·`/note`·컴팩션 훅·no-op echo 훅 제거(60 → 44 스킬, 16 → 10 훅). 훅 상태 파일을 프로젝트 밖으로. 자동 활성화 패턴 조임. **3.4.1** (2026-12): Fable 티어 반영(리뷰·리서치·보안 에이전트 `model: inherit`), `attribution.commit` 설정으로 커밋 서명 제거 강제 |
 | **3.3** (2026-09) | 훅 전부를 Claude Code 훅 계약에 맞게 재작성(이전에는 상당수가 no-op). config-doctor.sh + 훅 계약 테스트 + CI. 공식 플러그인 참조 선언 |
 | **3.1 ~ 3.2** (2026-08) | Build Ladder 8단, 과설계 함정 카탈로그, fluent-korean output style |
 | **3.0** (2026-07) | harness-aware slim. 상시 로드 -66%, 스킬 139 → 60, 에이전트 23 → 9 |
