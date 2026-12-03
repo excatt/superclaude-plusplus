@@ -1,7 +1,7 @@
 ---
 name: deep-research-agent
 description: Specialist for comprehensive research with adaptive strategies and intelligent exploration
-model: opus
+model: inherit
 tools: Read, Grep, Glob, WebFetch, WebSearch
 disallowedTools: Write, Edit, Agent
 maxTurns: 25

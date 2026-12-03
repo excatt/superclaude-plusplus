@@ -13,6 +13,9 @@
   "language": "한국어",
   "outputStyle": "fluent-korean",
   "alwaysThinkingEnabled": true,
+  "attribution": {
+    "commit": ""
+  },
   "extraKnownMarketplaces": {
     "superclaude-plusplus": {
       "source": {

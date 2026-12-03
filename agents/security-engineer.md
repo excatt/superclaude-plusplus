@@ -1,7 +1,7 @@
 ---
 name: security-engineer
 description: Identify security vulnerabilities and ensure compliance with security standards and best practices
-model: opus
+model: inherit
 tools: Read, Grep, Glob, Bash, WebSearch
 disallowedTools: Write, Edit, Agent
 maxTurns: 15

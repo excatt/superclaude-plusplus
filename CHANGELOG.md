@@ -5,6 +5,19 @@
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.0.0/)를 따르며,
 [Semantic Versioning](https://semver.org/lang/ko/)을 준수합니다.
 
+## [3.4.1] - 2026-12-03
+
+### Changed
+- **리뷰·리서치·보안 에이전트 4종을 `model: opus` → `model: inherit`.** `security-engineer` `deep-research-agent` `business-panel-experts` `team-reviewer`. Fable 티어가 기본 세션 모델이 된 뒤로 `opus` 고정은 "가장 어려운 일"을 세션 모델보다 낮은 티어에 맡기는 지시가 됐다. 워커(`sonnet` 5종, `haiku` 1종)는 그대로.
+- **모델 선택 가이드에 Fable 티어 반영.** `optional/MODE_Orchestration.md`의 3단 표(Haiku/Sonnet/Opus)와 "Complex → Opus" 결정 트리를 4단 표와 "Complex → 세션 모델"로 교체. `--think*` → 모델 매핑(FLAGS.md가 이미 노력 수준 힌트라고 정정한 것과 모순)과 근거 없는 권장 비율(30/60/10) 삭제. `optional/FLAGS.md`에 `--model fable` 추가.
+- **`config/settings.json`에 `attribution.commit: ""`.** "No Co-Authored-By"를 실제로 강제하는 것은 이 설정이다. v3.4.0의 mod 훅(`attribution.text`)은 Claude Code 내장 플러그인(`cc-plugin-sec-default`)이 체인 위에서 이벤트를 넘겨 버려 2.1.335에서 실행되지 않았고, 커밋 트레일러 지시가 모델에 그대로 도달했다. mod는 도달하는 빌드를 위한 두 번째 층으로 남긴다.
+- `scripts/statusline.sh` — 모델명별 컨텍스트 창 표(전 항목 200K, Fable 없음) 제거. 하네스가 주는 `context_window_size`가 없을 때만 쓰는 fallback이라 단일 값으로 축소.
+- `optional/MODE_Harness.md` — Agent Teams experimental 서술을 2.1.335 기준으로 재확인.
+
+### Fixed
+- **3.4.0 태그 이후 `main`에만 있던 수정이 설치본에 닿지 않던 문제.** `skill-matcher.py` 로그 경로 고정(보안) 2건과 `sync-global.sh` 정리가 버전 변경 없이 커밋돼, 3.4.0을 설치한 머신은 플러그인 업데이트로 받지 못했다. 버전을 올려 배포한다.
+- `sync-global.sh`가 `~/.claude/.superclaude-metadata.json`(v2.0 설치 메타데이터, 3.3에서 저장소에서는 삭제)을 정리하지 않던 것.
+
 ## [3.4.0] - 2026-10-06
 
 ### Changed
@@ -1047,6 +1060,7 @@ Claude 5 세대(Fable/Opus 5)의 하네스·모델 내재화 행동과 중복되
 
 | 버전 | 날짜 | 주요 변경 |
 |------|------|----------|
+| 3.4.1 | 2026-12-03 | Fable 티어 반영(리뷰·리서치·보안 에이전트 model: inherit, 모델 선택 가이드), attribution.commit 설정으로 커밋 서명 제거 강제, 3.4.0 이후 보안 수정 배포 |
 | 3.4.0 | 2026-10-06 | 공식 플러그인 레이아웃(.claude-plugin/, hooks/hooks.json, 자체 마켓플레이스), 첫 mod(attribution.text), 번들 중복 스킬 15종·/note·no-op 훅 제거(60→44 스킬, 16→10 훅), 훅 상태 파일을 ~/.claude/state로 |
 | 3.3.0 | 2026-09-07 | 훅 계약 전면 수정 (stdin JSON/additionalContext/decision:block), sync-global 스크립트·스킬 설치, config-doctor.sh, 훅 테스트+CI |
 | 3.2.0 | 2026-08-20 | fluent-korean output style 참조 선언 통합 |

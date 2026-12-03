@@ -7,9 +7,11 @@ import type { Register } from 'claude-code'
  * engine applies them mechanically. Shell hooks (hooks.json) cover the rest.
  */
 export const register: Register = on => {
-  // RULES.md "Git Preferences — No Co-Authored-By": the harness composes a
-  // commit trailer on its own; answering with an empty text drops it before
-  // the model ever reads it. PR footers are left as the harness writes them.
+  // RULES.md "Git Preferences — No Co-Authored-By". The setting that actually
+  // carries this is `attribution.commit: ""` in config/settings.json: Claude
+  // Code's built-in plugins sit above this one in the chain and can pass the
+  // event on without it (observed on 2.1.335), so this hook is a second layer
+  // for builds where it is reached. PR footers are left as the harness writes them.
   on('attribution.text', { kind: 'commit' }, () => ({ text: '' }))
 
   // Replaces the v3.3 InstructionsLoaded echo banner (whose stdout nobody saw).

@@ -76,8 +76,11 @@ raise the effort the model spends before acting:
 | Flag | Strength | Use Case |
 |------|----------|----------|
 | `--model haiku` | Fast response, lightweight | Exploration, simple questions, single file |
-| `--model sonnet` | Balanced (default) | Implementation, review, orchestration |
-| `--model opus` | Best reasoning | Architecture, deep research |
+| `--model sonnet` | Balanced | Routine implementation, worker agents |
+| `--model opus` | Strong reasoning | Deep analysis at lower cost than Fable |
+| `--model fable` | Most capable | Architecture, deep research, security review |
+
+Without the flag, work stays on the session's model. Selection guide: MODE_Orchestration.md.
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: business-panel-experts
 description: Multi-expert business strategy panel synthesizing Christensen, Porter, Drucker, Godin, Kim and Mauborgne, Collins, Taleb, Meadows, and Doumont
-model: opus
+model: inherit
 tools: Read, Grep, Glob, WebSearch
 disallowedTools: Write, Edit, Bash, Agent
 maxTurns: 15

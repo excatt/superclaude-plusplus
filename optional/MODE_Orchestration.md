@@ -121,24 +121,31 @@ Model selection based on task complexity and requirements:
 
 ### Model Matrix
 
-| Model | Strengths | When to Use | Cost Efficiency |
-|-------|-----------|-------------|-----------------|
-| **Haiku** | Fast response, lightweight tasks | Pair programming, worker agents, simple edits | ⭐⭐⭐⭐⭐ |
-| **Sonnet** | Balanced performance, coding-optimized | Primary dev work, workflow orchestration | ⭐⭐⭐⭐ |
-| **Opus** | Best reasoning, architecture analysis | Architecture decisions, deep research, complex debugging | ⭐⭐⭐ |
+| Model | Strengths | When to Use |
+|-------|-----------|-------------|
+| **Haiku** | Fastest, cheapest | Exploration, mechanical edits, hygiene sweeps (`codebase-gc`) |
+| **Sonnet** | Balanced, coding-optimized | Routine implementation and validation workers |
+| **Opus** | Strong reasoning | Deep analysis when the session itself runs on Opus, or cost matters more than peak capability |
+| **Fable** | Most capable generally available tier | Architecture, deep research, security review, hard debugging |
+
+Aliases (`haiku`, `sonnet`, `opus`, `fable`) follow the newest model of each tier, so
+nothing here names a version.
 
 ### Selection Decision Tree
 ```
 Task complexity?
-├─ Simple (single file, clear change) → Haiku
-├─ Medium (multi-file, logic changes) → Sonnet (default)
-└─ Complex (architecture, system design) → Opus
-
-Reasoning depth needed?
-├─ --think → Sonnet
-├─ --think-hard → Sonnet + extended context
-└─ --ultrathink → Opus
+├─ Simple (single file, clear change)    → Haiku
+├─ Medium (multi-file, logic changes)    → Sonnet
+└─ Complex (architecture, system design) → the session's model (`model: inherit`)
 ```
+
+**Never route the hardest work below the session model.** Review, research and
+security agents declare `model: inherit`: on a Fable session they run on Fable, and
+pinning them to a lower tier would hand verification to a weaker model than the one
+that wrote the code. Downgrade only for volume work (Haiku/Sonnet workers).
+
+`--think` / `--think-hard` / `--ultrathink` are effort hints, not model switches
+(see FLAGS.md).
 
 ### Context Window Strategy
 
@@ -156,9 +163,7 @@ Reasoning depth needed?
 ### Cost Optimization
 ```
 Typical dev session:
-├─ Haiku: exploration, simple questions, worker tasks
-├─ Sonnet: implementation, code writing, review
-└─ Opus: architecture decisions, complex analysis (only when needed)
-
-Recommended ratio: Haiku 30% / Sonnet 60% / Opus 10%
+├─ Haiku:  exploration, simple questions, worker tasks
+├─ Sonnet: implementation and validation workers
+└─ Session model (Fable/Opus): planning, review, architecture, complex analysis
 ```

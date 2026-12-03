@@ -117,9 +117,9 @@ After Phase 2 (SCAFFOLD) user approval, the engineer can hand off Phase 3 (IMPLE
 
 ### Agent Teams Integration
 When `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` is set (`config/settings.json` `env`; Agent Teams
-is still experimental and off by default as of Claude Code 2.1.290):
+is still experimental and off by default as of Claude Code 2.1.335):
 - TEAM phase: Team Lead autonomously spawns team members
-- `team-implementer` (worktree isolation) + `team-reviewer` (read-only, opus) combination
+- `team-implementer` (worktree isolation) + `team-reviewer` (read-only, session model) combination
 - Autonomous coordination through shared task lists
 - Falls back to existing subagent pattern when disabled
 

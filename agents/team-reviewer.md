@@ -1,7 +1,7 @@
 ---
 name: team-reviewer
 description: Agent Teams code review specialist. Read-only analysis with security and quality focus.
-model: opus
+model: inherit
 tools: Read, Grep, Glob
 disallowedTools: Write, Edit, Bash, Agent
 maxTurns: 10

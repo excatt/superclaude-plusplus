@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "SuperClaude++ — harness-aware development framework for Claude Code",
-    "version": "3.4.0"
+    "version": "3.4.1"
   },
   "plugins": [
     {

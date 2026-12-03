@@ -162,13 +162,16 @@ Two-Stage Review ── Stage 1 스펙 준수 → Stage 2 코드 품질(내장 /
 
 | Agent | 역할 | model | isolation | 배선 |
 |-------|------|-------|-----------|------|
-| `security-engineer` | 보안 취약점 분석 (Read-only) | opus | - | RULES.md 보안 인시던트 에스컬레이션 |
-| `deep-research-agent` | 심층 리서치 (WebFetch/WebSearch) | opus | - | Deep Research 모드 (`--research`) |
-| `business-panel-experts` | 9인 전문가 패널 전략 분석 | opus | - | `/business-panel` |
+| `security-engineer` | 보안 취약점 분석 (Read-only) | inherit | - | RULES.md 보안 인시던트 에스컬레이션 |
+| `deep-research-agent` | 심층 리서치 (WebFetch/WebSearch) | inherit | - | Deep Research 모드 (`--research`) |
+| `business-panel-experts` | 9인 전문가 패널 전략 분석 | inherit | - | `/business-panel` |
 | `codebase-gc` | dead code·doc 동기화 점검 | haiku | - | Harness 모드 세션 종료 |
 | `generator` / `validator` | 생성(worktree)과 Read-only 검증의 분리 쌍 | sonnet | worktree / - | Orchestration 모드 |
 | `harness-worker` | Harness IMPLEMENT 단계 워커 | sonnet | worktree | Harness 모드 |
-| `team-implementer` / `team-reviewer` | Agent Teams 구현 / 리뷰 | sonnet / opus | worktree / - | Harness TEAM·VERIFY 단계 |
+| `team-implementer` / `team-reviewer` | Agent Teams 구현 / 리뷰 | sonnet / inherit | worktree / - | Harness TEAM·VERIFY 단계 |
+
+`inherit`는 호출한 세션의 모델을 그대로 씁니다. 리뷰·리서치·보안처럼 가장 어려운 일을
+맡는 에이전트가 세션 모델보다 낮은 티어로 내려가지 않게 하려는 것입니다(Fable 세션이면 Fable).
 
 ### Hooks (4개 이벤트, 10개 훅) + mod
 
