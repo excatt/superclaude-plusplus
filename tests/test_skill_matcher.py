@@ -161,7 +161,8 @@ class EndToEndTests(unittest.TestCase):
         d = make_project(rules({"skill": "tdd", "mode": "suggest",
                                 "message": "💡 /tdd?",
                                 "triggers": {"prompt_patterns": ["test"]}}))
-        for prefix in ("<task-notification>", "\n<agent-message from=\"x\">"):
+        for prefix in ("<task-notification>", "\n<agent-message from=\"x\">",
+                       "<system-reminder>\n[SYSTEM NOTIFICATION]"):
             payload = json.dumps({"prompt": prefix + " ran the test suite", "cwd": d,
                                   "session_id": "e2e"})
             home = tempfile.mkdtemp()

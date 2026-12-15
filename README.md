@@ -365,7 +365,7 @@ superclaude-plusplus/
 
 ## 요구사항
 
-- [Claude Code](https://docs.anthropic.com/claude-code) CLI 2.1.290 이상 (function hooks `attribution.text`, `claude plugin test`). `/goal`은 2.1.139, `security-guidance`는 2.1.144 이상
+- [Claude Code](https://docs.anthropic.com/claude-code) CLI 2.1.324 이상 (마켓플레이스 `ref` SHA 고정. function hooks `attribution.text`·`claude plugin test`는 2.1.290). `/goal`은 2.1.139, `security-guidance`는 2.1.144 이상
 - Claude 구독 또는 Anthropic API 키
 - Python 3.9 이상 (`skill-matcher.py`, `injection-scanner.py`, `session-summary.py`, 훅의 jq 폴백)
 - `jq` (선택. 없으면 python3 폴백)

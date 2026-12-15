@@ -379,8 +379,9 @@ def read_hook_input() -> tuple[str, str, str]:
 
 
 # Turns the harness submits on its own (background-task results, messages from
-# other agents). Their bodies are tool output, not a request from the user.
-HARNESS_PROMPT_PREFIXES = ("<task-notification", "<agent-message")
+# other agents, system reminders such as background review findings). Their
+# bodies are tool output, not a request from the user.
+HARNESS_PROMPT_PREFIXES = ("<task-notification", "<agent-message", "<system-reminder")
 
 
 def is_harness_generated(prompt: str) -> bool:

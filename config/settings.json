@@ -32,7 +32,8 @@
     "impeccable": {
       "source": {
         "source": "github",
-        "repo": "pbakaus/impeccable"
+        "repo": "pbakaus/impeccable",
+        "ref": "df119e726bdb4cb2d3a86a9c45b91eaaaabb5135"
       }
     },
     "claude-plugins-official": {

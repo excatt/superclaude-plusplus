@@ -27,6 +27,11 @@ Claude Code 플러그인(마켓플레이스, 훅, 에이전트 5개)을 배포�
   함께 실행된다. 이 훅은 플랫폼별 엔진 바이너리를 실행하며, 없으면 런처가 내려받는다
   (`engine-checksums.txt`로 검증). 원치 않으면 `enabledPlugins`에서 `impeccable@impeccable`을 끈다.
 
+**버전 고정**: 마켓플레이스 소스의 `ref`를 검토한 커밋 SHA
+`df119e726bdb4cb2d3a86a9c45b91eaaaabb5135`(태그 `skill-v4.13.16`)에 고정한다. 새로고침이나 자동 업데이트가
+검토하지 않은 커밋으로 옮겨 가지 않게 하기 위한 것이며, 갱신하려면 새 릴리스의 훅과 런처를 검토한 뒤
+이 SHA를 바꾼다. `ref`에 SHA를 쓰려면 Claude Code 2.1.324 이상이 필요하다.
+
 ---
 
 ## grill-with-docs (Domain Modeling Skill)

@@ -8,8 +8,11 @@
 ## [3.6.0] - 2026-12-15
 
 ### Changed
-- **Impeccable: 벤더링 → upstream 플러그인 참조 선언.** v2.1.1 기반으로 벤더링했던 스킬 18개(`impeccable` `shape` `layout` `typeset` `colorize` `animate` `delight` `polish` `critique` `design-audit` `harden` `optimize` `clarify` `distill` `quieter` `bolder` `adapt` `overdrive`)를 삭제하고 `config/settings.json`에 `pbakaus/impeccable` 마켓플레이스와 `impeccable@impeccable`을 선언. upstream 4.x는 스킬 하나에 하위 명령 24개 구조라 `/polish`는 `/impeccable polish`, `/design-audit`은 `/impeccable audit`이 된다. upstream 플러그인의 훅은 엔진 바이너리를 실행한다(NOTICE.md 참고). 스킬 38 → 20, `skill-rules.json` 규칙 19 → 17.
+- **Impeccable: 벤더링 → upstream 플러그인 참조 선언.** v2.1.1 기반으로 벤더링했던 스킬 18개(`impeccable` `shape` `layout` `typeset` `colorize` `animate` `delight` `polish` `critique` `design-audit` `harden` `optimize` `clarify` `distill` `quieter` `bolder` `adapt` `overdrive`)를 삭제하고 `config/settings.json`에 `pbakaus/impeccable` 마켓플레이스와 `impeccable@impeccable`을 선언. upstream 4.x는 스킬 하나에 하위 명령 24개 구조라 `/polish`는 `/impeccable polish`, `/design-audit`은 `/impeccable audit`이 된다. upstream 플러그인의 훅은 엔진 바이너리를 실행하므로, 마켓플레이스 `ref`를 검토한 커밋 SHA(`skill-v4.13.16`)에 고정했다(NOTICE.md 참고. Claude Code 2.1.324 이상 필요). 스킬 38 → 20, `skill-rules.json` 규칙 19 → 17.
 - **`ui-ux-pro-max` 2.2.3 → 2.15.0 재벤더링.** 스택 13 → 22(Angular, Laravel, JavaFX, Three.js, WPF·WinUI 등), `google-fonts`·`gsap` 도메인, `references/` 추가. 스크립트 경로를 `${CLAUDE_PLUGIN_ROOT}/skills/ui-ux-pro-max/`로 맞추고 DESIGN.md 연동 절을 다시 적용. upstream의 테스트·데이터 검증 스크립트와 그 입력 파일 2개는 가져오지 않았다.
+
+### Fixed
+- **skill-matcher 오발화 보강** — `<system-reminder>`로 시작하는 자동 알림(백그라운드 보안 리뷰 결과 등)도 건너뛴다. 3.5.0의 수정은 `<task-notification>`·`<agent-message>` 접두어만 다뤘다.
 
 ## [3.5.0] - 2026-12-15
 
