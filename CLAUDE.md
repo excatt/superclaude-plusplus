@@ -49,7 +49,7 @@ AI 에이전트가 읽는 디자인 시스템 문서 ([Google Stitch format](htt
 | `AGENTS.md` | Coding agents | How to build the project |
 | `DESIGN.md` | Design agents | How the project should look and feel |
 
-**Usage**: `npx getdesign@latest add {brand}` (66 brands) | `/ui-ux-pro-max --design-system --persist` | Template: `templates/visual-design.template.md`
+**Usage**: `npx getdesign@latest add {brand}` (130+ brands) | `/ui-ux-pro-max --design-system --persist` | Template: `templates/visual-design.template.md`
 
 ## On-Demand References (`optional/`, load when needed)
 - `FLAGS.md` — behavioral flag definitions (`--think`, `--uc`, `--delegate`, ...)

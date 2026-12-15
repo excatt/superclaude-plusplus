@@ -276,7 +276,7 @@ Minor로 강등)을, Complex 난이도에서만 Stage 3이 변경된 심볼의 �
 돌아갑니다(최대 5회). 산출물은 `docs/01-plan` ~ `docs/04-report`.
 
 **DESIGN.md**. 디자인 에이전트가 읽는 시각 디자인 시스템 문서(Google Stitch 포맷).
-`npx getdesign@latest add {brand}`로 66개 브랜드 중 가져오거나 `/ui-ux-pro-max
+`npx getdesign@latest add {brand}`로 130개 이상의 브랜드 중 가져오거나 `/ui-ux-pro-max
 --design-system --persist`로 생성합니다. 파이프라인은 `DESIGN.md → /ui-ux-pro-max →
 /frontend-design → /web-design-guidelines`. 템플릿은 `templates/visual-design.template.md`.
 
@@ -440,7 +440,7 @@ rm -rf ~/.claude/optional
 | [mattpocock/skills](https://github.com/mattpocock/skills) | `/grill-with-docs` 포팅, 인터뷰 행동 규칙 |
 | [Antigravity Kit](https://github.com/vudovn/antigravity-kit) | Brainstorming Questioning Principles |
 | [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | BM25 디자인 인텔리전스 (67 스타일, 96 팔레트, 57 폰트, 100 규칙, 13 스택) |
-| [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | DESIGN.md 66 브랜드 컬렉션 |
+| [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | DESIGN.md 130+ 브랜드 컬렉션 |
 | [Impeccable](https://github.com/pbakaus/impeccable) | Design Language 스킬 18개 (Apache 2.0) |
 | [Vercel Labs](https://github.com/vercel-labs/agent-skills) | React Best Practices, Composition Patterns, Web Interface Guidelines |
 | [anthropics/skills](https://github.com/anthropics/skills) | `frontend-design` (나머지 문서·디자인 스킬은 v3.4부터 Claude Code 번들을 그대로 사용) |

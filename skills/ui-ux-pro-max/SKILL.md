@@ -159,7 +159,7 @@ If the project already has a `DESIGN.md` in the root (e.g., from [awesome-design
 **Install a brand DESIGN.md:**
 ```bash
 npx getdesign@latest add {brand}     # e.g., vercel, stripe, linear.app
-npx getdesign@latest list             # show all 66 available brands
+npx getdesign@latest list             # show all available brands (130+)
 ```
 
 **Available brands**: airbnb, apple, claude, cursor, figma, linear.app, notion, stripe, supabase, tesla, vercel, and 55 more.

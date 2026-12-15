@@ -14,7 +14,7 @@ Before making any aesthetic decisions, check if a `DESIGN.md` file exists in the
 
 **If DESIGN.md exists**: Use it as the authoritative source for colors, typography, spacing, components, and layout. Do not deviate from its tokens unless the user explicitly asks to override.
 
-**If DESIGN.md does not exist**: Proceed with the creative design thinking below. Consider suggesting the user adopt one from [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) (66 brand-inspired design systems) or generate one via `/ui-ux-pro-max --design-system --persist`.
+**If DESIGN.md does not exist**: Proceed with the creative design thinking below. Consider suggesting the user adopt one from [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) (130+ brand-inspired design systems) or generate one via `/ui-ux-pro-max --design-system --persist`.
 
 **To install a brand DESIGN.md**: `npx getdesign@latest add {brand}` (e.g., `npx getdesign@latest add vercel`)
 
