@@ -5,6 +5,12 @@
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.0.0/)를 따르며,
 [Semantic Versioning](https://semver.org/lang/ko/)을 준수합니다.
 
+## [3.6.0] - 2026-12-15
+
+### Changed
+- **Impeccable: 벤더링 → upstream 플러그인 참조 선언.** v2.1.1 기반으로 벤더링했던 스킬 18개(`impeccable` `shape` `layout` `typeset` `colorize` `animate` `delight` `polish` `critique` `design-audit` `harden` `optimize` `clarify` `distill` `quieter` `bolder` `adapt` `overdrive`)를 삭제하고 `config/settings.json`에 `pbakaus/impeccable` 마켓플레이스와 `impeccable@impeccable`을 선언. upstream 4.x는 스킬 하나에 하위 명령 24개 구조라 `/polish`는 `/impeccable polish`, `/design-audit`은 `/impeccable audit`이 된다. upstream 플러그인의 훅은 엔진 바이너리를 실행한다(NOTICE.md 참고). 스킬 38 → 20, `skill-rules.json` 규칙 19 → 17.
+- **`ui-ux-pro-max` 2.2.3 → 2.15.0 재벤더링.** 스택 13 → 22(Angular, Laravel, JavaFX, Three.js, WPF·WinUI 등), `google-fonts`·`gsap` 도메인, `references/` 추가. 스크립트 경로를 `${CLAUDE_PLUGIN_ROOT}/skills/ui-ux-pro-max/`로 맞추고 DESIGN.md 연동 절을 다시 적용. upstream의 테스트·데이터 검증 스크립트와 그 입력 파일 2개는 가져오지 않았다.
+
 ## [3.5.0] - 2026-12-15
 
 로컬 기록(훅 로그 562건, 세션 168개)에서 프레임워크 스킬 실행이 6회뿐이었던 것을 근거로, 쓰이지 않는 것을 덜어냈다.
@@ -1078,6 +1084,7 @@ Claude 5 세대(Fable/Opus 5)의 하네스·모델 내재화 행동과 중복되
 
 | 버전 | 날짜 | 주요 변경 |
 |------|------|----------|
+| 3.6.0 | 2026-12-15 | Impeccable 벤더링 18종 → upstream 플러그인 참조 선언(38→20 스킬), ui-ux-pro-max 2.2.3 → 2.15.0 재벤더링 |
 | 3.5.0 | 2026-12-15 | 미사용 감축: MCP 서버 문서·플래그, 모델 기본 지식과 겹치는 스킬 5종, 비즈니스 패널, 레거시 플래그·--ctx 모드 제거(44→38 스킬, 9→8 에이전트), skill-matcher 하네스 프롬프트 오발화 수정 |
 | 3.4.1 | 2026-12-03 | Fable 티어 반영(리뷰·리서치·보안 에이전트 model: inherit, 모델 선택 가이드), attribution.commit 설정으로 커밋 서명 제거 강제, 3.4.0 이후 보안 수정 배포 |
 | 3.4.0 | 2026-10-06 | 공식 플러그인 레이아웃(.claude-plugin/, hooks/hooks.json, 자체 마켓플레이스), 첫 mod(attribution.text), 번들 중복 스킬 15종·/note·no-op 훅 제거(60→44 스킬, 16→10 훅), 훅 상태 파일을 ~/.claude/state로 |

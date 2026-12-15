@@ -29,6 +29,12 @@
         "repo": "snflkd/fluent-korean"
       }
     },
+    "impeccable": {
+      "source": {
+        "source": "github",
+        "repo": "pbakaus/impeccable"
+      }
+    },
     "claude-plugins-official": {
       "source": {
         "source": "github",
@@ -39,6 +45,7 @@
   "enabledPlugins": {
     "superclaude-plusplus@superclaude-plusplus": true,
     "fluent-korean@fluent-korean": true,
+    "impeccable@impeccable": true,
     "security-guidance@claude-plugins-official": true,
     "pyright-lsp@claude-plugins-official": true,
     "typescript-lsp@claude-plugins-official": true

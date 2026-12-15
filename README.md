@@ -1,6 +1,6 @@
-# SuperClaude++ v3.5
+# SuperClaude++ v3.6
 
-Claude Code를 위한 harness-aware 개발 프레임워크 - 38개 스킬, 8개 에이전트, 4개 훅 이벤트 + mod 1개.
+Claude Code를 위한 harness-aware 개발 프레임워크 - 20개 스킬, 8개 에이전트, 4개 훅 이벤트 + mod 1개.
 **모델이 스스로 알 수 없는 것만 문서로 남기고, 사람의 기억에 의존하던 규칙은 훅으로 강제합니다.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -80,6 +80,7 @@ claude plugin marketplace add /path/to/superclaude-plusplus
 | 플러그인 | 역할 |
 |----------|------|
 | `fluent-korean` | 한국어 output style. 조사·어미 보존, 번역투 교정 |
+| `impeccable` | 디자인 스킬 `/impeccable`(하위 명령 24개)과 UI 편집 시 안티패턴 탐지 훅. 훅이 엔진 바이너리를 실행 |
 | `security-guidance` | Edit/Write 시 위험 패턴 경고, Stop 시 diff 보안 리뷰, commit 시 파일 간 데이터 흐름 추적 |
 | `pyright-lsp`, `typescript-lsp` | 언어 서버. 타입 오류를 도구 호출 없이 즉시 인식 |
 
@@ -136,7 +137,7 @@ Two-Stage Review ── Stage 1 스펙 준수 → Stage 2 코드 품질(내장 /
 플러그인은 `CLAUDE.md`를 프로젝트 컨텍스트로 로드하지 않으므로 이 5개는 `sync-global.sh`가
 `~/.claude/`에 둡니다.
 
-### Skills (38개)
+### Skills (20개)
 
 스킬 메타데이터는 idle에도 컨텍스트에 상주하므로, 모델이 이미 할 수 있는 것과 Claude Code가
 이미 번들하는 것은 스킬로 두지 않습니다. 남은 기준은 네 가지입니다. 기계 장치나 데이터를
@@ -146,7 +147,7 @@ Two-Stage Review ── Stage 1 스펙 준수 → Stage 2 코드 품질(내장 /
 |------|------|
 | **Framework Core** (11) | `confidence-check` `verify` `checkpoint` `tdd` `audit` `gap-analysis` `feature-planner` `learn` `fix-pr` `config-doctor` `eval-harness` |
 | **Review & Critique** (7) | `devils-advocate` `brainstorm` `grill-with-docs` `security-audit` `react-best-practices` `composition-patterns` `web-design-guidelines` |
-| **Design & Frontend** (20) | `ui-ux-pro-max` `frontend-design` + Impeccable 18 (`impeccable` 엔트리 + `shape` `layout` `typeset` `colorize` `animate` `delight` `polish` `critique` `design-audit` `harden` `optimize` `clarify` `distill` `quieter` `bolder` `adapt` `overdrive`) |
+| **Design & Frontend** (2) | `ui-ux-pro-max` `frontend-design` (Impeccable은 upstream 플러그인으로 설치 — `/impeccable <command>`) |
 
 전체 목록은 Claude Code의 `/skills`가 보여줍니다. 플러그인 스킬의 정식 이름은 `superclaude-plusplus:<name>`이고,
 다른 명령과 겹치지 않으면 `/<name>`만으로도 호출됩니다. 겹치면 기존 명령이 이깁니다.
@@ -181,7 +182,7 @@ Two-Stage Review ── Stage 1 스펙 준수 → Stage 2 코드 품질(내장 /
 
 | 이벤트 | 훅 | 동작 |
 |--------|-----|------|
-| `UserPromptSubmit` | `skill-matcher.py` | `.claude/skill-rules.json` 19개 규칙과 프롬프트·파일 패턴 매칭 → 스킬 자동 활성화/제안 |
+| `UserPromptSubmit` | `skill-matcher.py` | `.claude/skill-rules.json` 17개 규칙과 프롬프트·파일 패턴 매칭 → 스킬 자동 활성화/제안 |
 | `PostToolUse` (Edit\|Write) | `console-log-check.sh` `auto-format.sh` `convention-check.sh` | console.log 감지, Prettier, CONVENTIONS.md 네이밍 체크 |
 | `PostToolUse` (mcp__*) | `injection-scanner.py` | MCP 응답의 instruction injection·데이터 유출·시크릿 패턴 |
 | `Stop` | `todo-continuation.sh` | 이 세션에 미완료 TODO가 있으면 `decision: block`으로 계속 진행 (최대 10회) |
@@ -219,7 +220,7 @@ Claude Code 2.1.335에서는 내장 플러그인이 체인 위에서 `attributio
 
 auto 7개: `confidence-check` `verify` `checkpoint` `audit` `brainstorm`
 `react-best-practices` `web-design-guidelines`.
-suggest 12개: `tdd` `security-audit` `feature-planner` `learn` `impeccable` `ui-ux-pro-max` 등.
+suggest 10개: `tdd` `security-audit` `feature-planner` `learn` `ui-ux-pro-max` 등.
 auto 활성화는 세션당 15회로 제한되고, suggest는 제한이 없습니다. 제안 강도는
 `--suggest-all`(기본) `--suggest-minimal` `--suggest-off`로 조절합니다.
 
@@ -336,8 +337,8 @@ superclaude-plusplus/
 ├── NOTICE.md                      # 서드파티 출처·라이선스·미채택 사유
 ├── CHANGELOG.md
 ├── config/settings.json           # 권한, statusLine, language, Agent Teams env, 플러그인 선언 (훅 없음)
-├── .claude/skill-rules.json       # 스킬 자동 활성화 규칙 19개
-├── skills/                        # 38개 (각 SKILL.md)
+├── .claude/skill-rules.json       # 스킬 자동 활성화 규칙 17개
+├── skills/                        # 20개 (각 SKILL.md)
 ├── agents/                        # 8개 (frontmatter: model, tools, maxTurns, effort, isolation)
 ├── scripts/
 │   ├── lib/hook-common.sh         # 훅 공통: stdin 파싱, additionalContext / decision:block 출력
@@ -401,6 +402,7 @@ rm -rf ~/.claude/optional
 
 | 버전 | 핵심 |
 |------|------|
+| **3.6** (2026-12) | 벤더링 갱신: Impeccable 스킬 18개를 지우고 upstream 플러그인 참조 선언으로 전환(38 → 20 스킬), `ui-ux-pro-max` 2.2.3 → 2.15.0 |
 | **3.5** (2026-12) | 쓰이지 않던 것 감축: 미설치 MCP 서버 문서·플래그, 모델 기본 지식과 겹치는 스킬 5종, 비즈니스 패널, 강제 수단 없는 레거시 플래그와 `--ctx` 모드 제거(44 → 38 스킬, 9 → 8 에이전트, optional 25 → 13). skill-matcher가 하네스 생성 프롬프트에 오발화하던 문제 수정 |
 | **3.4** (2026-10) | 공식 플러그인 레이아웃(`.claude-plugin/`, `hooks/hooks.json`, 자체 마켓플레이스)로 전환. 첫 mod(`attribution.text`). Claude Code가 번들하는 스킬 15종·`/note`·컴팩션 훅·no-op echo 훅 제거(60 → 44 스킬, 16 → 10 훅). 훅 상태 파일을 프로젝트 밖으로. 자동 활성화 패턴 조임. **3.4.1** (2026-12): Fable 티어 반영(리뷰·리서치·보안 에이전트 `model: inherit`), `attribution.commit` 설정으로 커밋 서명 제거 강제 |
 | **3.3** (2026-09) | 훅 전부를 Claude Code 훅 계약에 맞게 재작성(이전에는 상당수가 no-op). config-doctor.sh + 훅 계약 테스트 + CI. 공식 플러그인 참조 선언 |
@@ -430,9 +432,9 @@ rm -rf ~/.claude/optional
 | [everything-claude-code](https://github.com/affaan-m/ECC) | TDD RED/GREEN Gate, Confidence-Based Review Filtering |
 | [mattpocock/skills](https://github.com/mattpocock/skills) | `/grill-with-docs` 포팅, 인터뷰 행동 규칙 |
 | [Antigravity Kit](https://github.com/vudovn/ag-kit) | Brainstorming Questioning Principles |
-| [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | BM25 디자인 인텔리전스 (67 스타일, 96 팔레트, 57 폰트, 100 규칙, 13 스택) |
+| [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | BM25 디자인 인텔리전스 v2.15.0 (79 스타일, 192 팔레트, 74 폰트 페어링, 119 UX 규칙, 22 스택) |
 | [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | DESIGN.md 130+ 브랜드 컬렉션 |
-| [Impeccable](https://github.com/pbakaus/impeccable) | Design Language 스킬 18개 (Apache 2.0) |
+| [Impeccable](https://github.com/pbakaus/impeccable) | 디자인 스킬 `/impeccable` — 플러그인 참조 선언 (Apache 2.0) |
 | [Vercel Labs](https://github.com/vercel-labs/agent-skills) | React Best Practices, Composition Patterns, Web Interface Guidelines |
 | [anthropics/skills](https://github.com/anthropics/skills) | `frontend-design` (나머지 문서·디자인 스킬은 v3.4부터 Claude Code 번들을 그대로 사용) |
 | [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) | 플러그인 3종 참조 선언, `/learn` 저장 기준(claude-md-management) |

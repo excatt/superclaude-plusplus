@@ -1,4 +1,4 @@
-# SuperClaude++ v3.5
+# SuperClaude++ v3.6
 
 ## Language
 Response language is the harness `language` setting (`config/settings.json`:

@@ -5,13 +5,13 @@
   },
   "metadata": {
     "description": "SuperClaude++ — harness-aware development framework for Claude Code",
-    "version": "3.5.0"
+    "version": "3.6.0"
   },
   "plugins": [
     {
       "name": "superclaude-plusplus",
       "source": "./",
-      "description": "Harness-aware slim development framework: 38 skills, 8 agents, hooks and a function-hooks module. Korean-first."
+      "description": "Harness-aware slim development framework: 20 skills, 8 agents, hooks and a function-hooks module. Korean-first."
     }
   ]
 }

@@ -1,34 +1,31 @@
 # Third-Party Notices
 
-SuperClaude++ (MIT License)는 다음 오픈소스 구성요소를 통합합니다. 각 구성요소의 원본 라이선스와 저작권 표시는 아래에 보존되어 있으며, Apache License 2.0 §4에 따라 라이선스 전문과 NOTICE 파일을 함께 배포합니다.
+SuperClaude++ (MIT License)는 다음 오픈소스 구성요소를 통합합니다. 각 구성요소의 원본 라이선스와 저작권 표시는 아래에 보존되어 있으며, 벤더링한 구성요소는 라이선스 전문을 함께 배포합니다.
 
 ---
 
-## Impeccable Design Language
+## Impeccable — 참조 선언 (코드 미포함)
 
 - **출처 (upstream)**: https://github.com/pbakaus/impeccable
-- **버전**: v2.1.1
-- **라이선스**: Apache License 2.0 — 전문은 [`skills/impeccable/LICENSE`](skills/impeccable/LICENSE) 참조
-- **NOTICE**: [`skills/impeccable/NOTICE.md`](skills/impeccable/NOTICE.md) (원본 verbatim 보존)
+- **라이선스**: Apache License 2.0
 - **저작권**: Copyright 2025-2026 Paul Bakaus
 
-### 통합 범위 (18개 skill)
-`skills/impeccable/`, `skills/shape/`, `skills/layout/`, `skills/typeset/`, `skills/colorize/`, `skills/animate/`, `skills/delight/`, `skills/polish/`, `skills/critique/`, `skills/design-audit/`, `skills/harden/`, `skills/optimize/`, `skills/clarify/`, `skills/distill/`, `skills/quieter/`, `skills/bolder/`, `skills/adapt/`, `skills/overdrive/`
+v2.1.0(2026-04-17)부터 v3.5까지는 upstream v2.1.1의 스킬 18개를 `skills/`에 벤더링했다.
+**v3.6(2026-12-15)부터는 벤더링하지 않는다.** `config/settings.json`의
+`extraKnownMarketplaces`(`pbakaus/impeccable`) + `enabledPlugins`(`impeccable@impeccable`)
+선언만 두고, 플러그인은 Claude Code가 upstream에서 직접 설치한다. 본 저장소는 Impeccable의
+코드를 재배포하지 않는다.
 
-### SuperClaude++ 통합 시 수정사항 (Apache 2.0 §4(b) 고지)
-상세 변경 내역은 각 skill의 `SKILL.md` frontmatter `modifications` 필드에 기록되어 있음.
+**전환 이유**: upstream 4.x가 스킬 18개를 `/impeccable` 하나(하위 명령 24개)로 합치고 자체
+Claude Code 플러그인(마켓플레이스, 훅, 에이전트 5개)을 배포한다. 벤더링본은 메이저 버전 두 개가
+뒤처져 있었다.
 
-| 파일 | 변경 |
-|------|------|
-| `skills/design-audit/` | 원본 이름 `audit`에서 리네이밍 — SuperClaude++의 기존 `/audit` (프로젝트 룰 검증) 네임스페이스와 충돌 회피 |
-| `skills/design-audit/SKILL.md`, `skills/critique/SKILL.md` | 내부 `/audit` 커맨드 참조를 `/design-audit`로 일괄 치환 |
-| `skills/impeccable/SKILL.md` | `<post-update-cleanup>` 블록 제거 (신규 설치 시 불필요한 마이그레이션 지시) |
-
-### 상위 계보 (Apache 2.0 §4(c) 귀속 보존)
-Impeccable은 Anthropic의 frontend-design skill에서 파생되었으며, 해당 귀속은 [`skills/impeccable/NOTICE.md`](skills/impeccable/NOTICE.md)에 보존되어 있음:
-- **원본**: https://github.com/anthropics/skills/tree/main/skills/frontend-design
-- **저작권**: Copyright 2025 Anthropic, PBC
-- **라이선스**: Apache License 2.0
+**달라지는 점**:
+- `/polish`, `/critique` 같은 개별 명령은 `/impeccable polish`, `/impeccable critique`가 된다.
+  SuperClaude++가 `/audit` 충돌을 피하려고 리네이밍했던 `/design-audit`은 `/impeccable audit`이다.
+- upstream 플러그인의 훅(`SessionStart`, `PostToolUse` Edit|Write, `Stop`)이 이 프레임워크의 훅과
+  함께 실행된다. 이 훅은 플랫폼별 엔진 바이너리를 실행하며, 없으면 런처가 내려받는다
+  (`engine-checksums.txt`로 검증). 원치 않으면 `enabledPlugins`에서 `impeccable@impeccable`을 끈다.
 
 ---
 
@@ -81,7 +78,7 @@ Impeccable은 Anthropic의 frontend-design skill에서 파생되었으며, 해�
 | 항시 활성 주입 (*"Active by default; only 'stop ponytail' disables it"*) | 원본 이슈 #245가 보고한 misplaced laziness(증상 패치 편향)가 root-cause-first 디버깅과 충돌. root-cause-first는 v3.0 `RULES.md` 서두가 밝힌 **하네스 보장 항목**이라 규칙으로 재진술하지 않는 대신, Build Ladder에 **"디버깅에는 적용하지 않음"** scope limit을 두는 것으로 대체 |
 | `ponytail:` 부채 마커 + `/ponytail-debt` 원장 | 상환 강제 장치가 없다. 읽지 않는 원장은 접두어만 바뀐 TODO다. (v2.x의 "No TODO in core functionality" 규칙은 v3.0에서 모델 기본값과 중복되어 삭제됐으므로 직접적 규칙 충돌은 해소됐으나, 채택 근거도 함께 사라졌다) |
 | lite / full / ultra 강도 레벨 | SC++의 난이도 분기(Simple/Medium/Complex)와 `--uc` 플래그가 같은 축을 이미 담당 |
-| `/ponytail-review`, `/ponytail-audit`, `/ponytail-gain` 등 6개 스킬 | `/distill`, `/audit`, `codebase-gc`와 기능 중복. v3.0이 스킬을 139→60으로 감축한 직후에 6개를 되돌리는 것은 방향 역행이며, 스킬 수 증가는 `skill-matcher.py` 오발화 확률을 높임 |
+| `/ponytail-review`, `/ponytail-audit`, `/ponytail-gain` 등 6개 스킬 | `/impeccable distill`, `/audit`, `codebase-gc`와 기능 중복. v3.0이 스킬을 139→60으로 감축한 직후에 6개를 되돌리는 것은 방향 역행이며, 스킬 수 증가는 `skill-matcher.py` 오발화 확률을 높임 |
 
 ### 인용 시 필수 동반 캐비엇
 원본 README의 "54% less code / 20% cheaper / 27% faster"는 **저자 자체 벤치마크(Haiku 4.5 단일 모델, 태스크당 n=4, 표준편차·신뢰구간 미보고)** 수치이며, 12개 태스크 중 2개(date/color picker)가 평균을 지배한다. 백엔드 태스크는 전 arm 수렴(이득 없음). 저자 본인도 *"Bigger models may close the over-build gap ... or widen it"* 이라고 유보했다. SC++ 문서에서 이 수치를 근거로 사용하지 말 것 — 상세는 `optional/OVERENGINEERING_TRAPS.md` "근거와 한계" 절.
@@ -96,7 +93,7 @@ Impeccable은 Anthropic의 frontend-design skill에서 파생되었으며, 해�
 - **통합 시점**: 2026-08-20 (SuperClaude++ v3.2.0)
 
 ### 통합 방식: 참조 선언 (코드 미포함)
-Impeccable·grill-with-docs와 달리 **파일을 벤더링하지 않는다**. `config/settings.json`의
+grill-with-docs와 달리 **파일을 벤더링하지 않는다**. `config/settings.json`의
 `extraKnownMarketplaces` + `enabledPlugins` 선언만 포함하며, 실제 플러그인은 Claude Code가
 업스트림에서 직접 설치한다. 따라서 본 저장소는 fluent-korean의 코드를 재배포하지 않는다.
 
@@ -126,7 +123,7 @@ LLM이 토큰 절약을 위해 한국어를 압축할 때 발생하는 조사 �
 ## Anthropic 공개 스킬 (anthropics/skills)
 
 [anthropics/skills](https://github.com/anthropics/skills)에서 벤더링. **v3.4(2026-10-06)부터는
-`frontend-design` 하나만 남긴다** — Impeccable 18종의 계보 기준점이기 때문이다. 라이선스는
+`frontend-design` 하나만 남긴다** — DESIGN.md 디자인 파이프라인의 구현 단계를 맡는다. 라이선스는
 `skills/frontend-design/LICENSE.txt`.
 
 v3.3까지 함께 벤더링했던 `docx` `pdf` `pptx` `xlsx` `skill-creator` `mcp-builder` `theme-factory`
@@ -170,8 +167,10 @@ Checklist·Patterns to Avoid에 **각색해 반영**(v3.3, 2026-09-07). 플러�
 
 ## 기타 선재 통합 구성요소
 
-`skills/` 내 위에 나열되지 않은 외부 유래 skill(`ui-ux-pro-max` 등)의
-출처·라이선스는 각 skill 디렉터리 내 `LICENSE`/`SKILL.md`에 기록되어 있다.
+`skills/ui-ux-pro-max/` — [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)
+(MIT) v2.15.0을 벤더링(v3.6, 2026-12-15 갱신. 이전 2.2.3). 라이선스는 `skills/ui-ux-pro-max/LICENSE`,
+통합 시 수정사항(스크립트 경로, DESIGN.md 연동 절, 미포함 파일)은 `SKILL.md` frontmatter
+`modifications`에 기록되어 있다.
 
 ---
 

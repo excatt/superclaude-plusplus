@@ -4,7 +4,7 @@ Build Ladder(`PRINCIPLES.md`)의 **적용 규칙 3종**과, **rung 3 — "네이
 
 원칙만으로는 행동이 바뀌지 않는다. "YAGNI를 지켜라"는 이미 알고 있고 그럼에도 date picker를 400줄로 만든다. 바뀌는 건 **"이건 `<input type="date">`다"** 라는 구체적 대응 관계를 알 때다. 이 문서는 그 대응 관계 목록이다.
 
-**로딩 시점**: UI 컴포넌트 구현 전 / `/distill`·`/critique` 실행 시 / 의존성 추가 결정 시 / 코드 리뷰에서 "이거 직접 만들 필요 있었나?" 판단 시 / 래더를 어디까지 적용할지 판단이 필요할 때.
+**로딩 시점**: UI 컴포넌트 구현 전 / `/impeccable distill`·`/impeccable critique` 실행 시 / 의존성 추가 결정 시 / 코드 리뷰에서 "이거 직접 만들 필요 있었나?" 판단 시 / 래더를 어디까지 적용할지 판단이 필요할 때.
 
 ---
 
@@ -162,5 +162,5 @@ root-cause-first 디버깅은 `RULES.md` 서두가 밝힌 **하네스 보장 항
 - `PRINCIPLES.md` — Build Ladder 표 (상시 로드). 이 문서는 그 적용 규칙 + rung 3 부속
 - `PRINCIPLES.md` — Simplicity Checks (볼륨 체크, 양방향)
 - `RULES.md` — Circuit Breaker (3회 수정 실패 시 래더보다 우선 발동)
-- `/distill` — 기존 코드에서 불필요한 복잡도 제거
-- `/critique` — 디자인 관점 평가 (네이티브 위젯의 디자인 한계 판단)
+- `/impeccable distill` — 기존 코드에서 불필요한 복잡도 제거
+- `/impeccable critique` — 디자인 관점 평가 (네이티브 위젯의 디자인 한계 판단)
