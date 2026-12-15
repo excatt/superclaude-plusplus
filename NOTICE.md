@@ -170,7 +170,7 @@ Checklist·Patterns to Avoid에 **각색해 반영**(v3.3, 2026-09-07). 플러�
 
 ## 기타 선재 통합 구성요소
 
-`skills/` 내 위에 나열되지 않은 외부 유래 skill(`ui-ux-pro-max`, `agent-browser` 등)의
+`skills/` 내 위에 나열되지 않은 외부 유래 skill(`ui-ux-pro-max` 등)의
 출처·라이선스는 각 skill 디렉터리 내 `LICENSE`/`SKILL.md`에 기록되어 있다.
 
 ---

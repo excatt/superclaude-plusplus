@@ -46,20 +46,11 @@ Key behaviors:
 
 - [`/grill-with-docs`](../grill-with-docs/SKILL.md) — *기존* 도메인 모델에 대한 stress-test가 필요할 때. `/brainstorm`은 새 기능 요구사항 *탐색*에, `/grill-with-docs`는 기존 도메인 어휘·결정과의 정합성 점검에 사용한다.
 
-## MCP Integration
-- **Sequential MCP**: Complex multi-step reasoning for systematic exploration and validation
-- **Context7 MCP**: Framework-specific feasibility assessment and pattern analysis
-- **Magic MCP**: UI/UX feasibility and design system integration analysis
-- **Playwright MCP**: User experience validation and interaction pattern testing
-- **Morphllm MCP**: Large-scale content analysis and pattern-based transformation
-- **Serena MCP**: Cross-session persistence, memory management, and project context enhancement
-
 ## Tool Coordination
 - **Read/Write/Edit**: Requirements documentation and specification generation
 - **TodoWrite**: Progress tracking for complex multi-phase exploration
 - **Task**: Advanced delegation for parallel exploration paths and multi-agent coordination
 - **WebSearch**: Market research, competitive analysis, and technology validation
-- **sequentialthinking**: Structured reasoning for complex requirements analysis
 
 ## Key Patterns
 - **Socratic Dialogue**: Question-driven exploration → systematic requirements discovery
@@ -73,27 +64,23 @@ Key behaviors:
 ```
 /brainstorm "AI-powered project management tool" --strategy systematic --depth deep
 # Multi-persona analysis: architect (system design), analyzer (feasibility), project-manager (requirements)
-# Sequential MCP provides structured exploration framework
 ```
 
 ### Agile Feature Exploration
 ```
 /brainstorm "real-time collaboration features" --strategy agile --parallel
 # Parallel exploration paths with frontend, backend, and security personas
-# Context7 and Magic MCP for framework and UI pattern analysis
 ```
 
 ### Enterprise Solution Validation
 ```
-/brainstorm "enterprise data analytics platform" --strategy enterprise --validate
+/brainstorm "enterprise data analytics platform" --strategy enterprise
 # Comprehensive validation with security, devops, and architect personas
-# Serena MCP for cross-session persistence and enterprise requirements tracking
 ```
 
 ### Cross-Session Refinement
 ```
 /brainstorm "mobile app monetization strategy" --depth normal
-# Serena MCP manages cross-session context and iterative refinement
 # Progressive dialogue enhancement with memory-driven insights
 ```
 

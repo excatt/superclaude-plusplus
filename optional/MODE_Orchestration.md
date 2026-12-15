@@ -18,12 +18,10 @@
 
 | Task Type | Best Tool | Alternative |
 |-----------|-----------|-------------|
-| UI components | Magic MCP | Manual coding |
-| Deep analysis | Sequential MCP | Native reasoning |
-| Symbol operations | Serena MCP | Manual search |
-| Pattern edits | Morphllm MCP | Individual edits |
-| Documentation | Context7 MCP | Web search |
-| Browser testing | Playwright MCP | Unit tests |
+| UI components | `/frontend-design`, `/impeccable` | Manual coding |
+| Symbol operations | LSP plugins (`pyright-lsp`, `typescript-lsp`) | Grep |
+| Documentation | WebFetch (official docs) | WebSearch |
+| Browser testing | `claude-in-chrome` skill | Unit tests |
 | Multi-file edits | MultiEdit | Sequential Edits |
 | Infrastructure config | WebFetch (official docs) | Assumption-based (❌ forbidden) |
 

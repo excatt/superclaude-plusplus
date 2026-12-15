@@ -41,8 +41,7 @@ category: mode
 
 ## Integration Points
 - Activates deep-research-agent automatically
-- Enables Tavily search capabilities
-- Triggers Sequential for complex reasoning
+- Uses WebSearch / WebFetch for sources
 - Emphasizes TodoWrite for task tracking
 
 ## Quality Focus

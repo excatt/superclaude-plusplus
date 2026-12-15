@@ -67,8 +67,7 @@ cat package.json | grep -E "(supabase|prisma|firebase|next)"
 
 **Check**: Review official documentation before implementation
 
-- Query official docs with Context7 MCP
-- Access documentation URLs with WebFetch
+- Access official documentation URLs with WebFetch
 - Verify API compatibility
 
 ✅ Pass if official docs reviewed
@@ -78,7 +77,7 @@ cat package.json | grep -E "(supabase|prisma|firebase|next)"
 
 **Check**: Find proven implementation
 
-- Use Tavily MCP or WebSearch
+- Use WebSearch
 - Search GitHub for examples
 - Verify working code samples
 
@@ -241,15 +240,14 @@ ls -la src/
 
 ### Check 3: Documentation Review
 ```bash
-# Query official docs with Context7 MCP
-# Access documentation URLs with WebFetch
+# Access official documentation URLs with WebFetch
 # Check README and internal docs
 ```
 
 ### Check 4: OSS Reference Search
 ```bash
 # GitHub search
-# Search implementation examples with Tavily/WebSearch
+# Search implementation examples with WebSearch
 # Check npm/pip packages
 ```
 

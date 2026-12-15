@@ -378,11 +378,20 @@ def read_hook_input() -> tuple[str, str, str]:
     return raw, "", ""
 
 
+# Turns the harness submits on its own (background-task results, messages from
+# other agents). Their bodies are tool output, not a request from the user.
+HARNESS_PROMPT_PREFIXES = ("<task-notification", "<agent-message")
+
+
+def is_harness_generated(prompt: str) -> bool:
+    return prompt.lstrip().startswith(HARNESS_PROMPT_PREFIXES)
+
+
 def main() -> None:
     try:
         prompt, cwd_hint, session_id = read_hook_input()
 
-        if not prompt:
+        if not prompt or is_harness_generated(prompt):
             sys.exit(0)
 
         project_dir = find_project_dir(cwd_hint)

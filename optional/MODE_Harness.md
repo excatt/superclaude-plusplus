@@ -74,7 +74,6 @@ Suggest running `codebase-gc` agent at Harness Mode session end:
 | Combined Mode | Effect |
 |---------------|--------|
 | `--harness --orchestrate` | Maximize parallel agent utilization |
-| `--harness --safe-mode` | User confirmation at every phase (`/goal` incompatible) |
 | `--harness --think-hard` | Deep analysis during scaffold phase |
 | `--harness --uc` | Compressed reporting, token savings |
 | `--harness` + `/goal` | After Phase 2 approval, declare DELIVER condition with `/goal` for autonomous Phase 3→4 loop |

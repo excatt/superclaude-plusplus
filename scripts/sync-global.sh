@@ -119,6 +119,10 @@ done
 # installer dropped into ~/.claude (README, CHANGELOG, templates/, root plugin.json …).
 for file in FLAGS.md CONTEXTS.md MCP_SERVERS.md KNOWLEDGE.md optional/KNOWLEDGE.md optional/PATTERNS.md \
             optional/CONTEXT_BUDGET.md optional/RESEARCH_CONFIG.md optional/BUSINESS_SYMBOLS.md notepad.md \
+            optional/CONTEXTS.md optional/MCP_SERVERS.md optional/MCP_Context7.md optional/MCP_Magic.md \
+            optional/MCP_Morphllm.md optional/MCP_Playwright.md optional/MCP_Sequential.md \
+            optional/MCP_Serena.md optional/MCP_Tavily.md optional/MODE_Business_Panel.md \
+            optional/BUSINESS_PANEL_EXAMPLES.md optional/MODE_Task_Management.md \
             plugin.json hooks.json README.md NOTICE.md CHANGELOG.md templates .superclaude-metadata.json \
             statusline.sh statusline.sh.bak statusline.log scripts/statusline.log scripts/__pycache__; do
   remove_path "$file" "removed from framework"

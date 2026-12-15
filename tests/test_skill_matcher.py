@@ -157,6 +157,20 @@ class EndToEndTests(unittest.TestCase):
         self.assertEqual(out.returncode, 0)
         self.assertIn("/tdd", out.stdout)
 
+    def test_harness_generated_prompt_is_ignored(self):
+        d = make_project(rules({"skill": "tdd", "mode": "suggest",
+                                "message": "💡 /tdd?",
+                                "triggers": {"prompt_patterns": ["test"]}}))
+        for prefix in ("<task-notification>", "\n<agent-message from=\"x\">"):
+            payload = json.dumps({"prompt": prefix + " ran the test suite", "cwd": d,
+                                  "session_id": "e2e"})
+            home = tempfile.mkdtemp()
+            out = subprocess.run([sys.executable, str(SCRIPT)], input=payload, text=True,
+                                 capture_output=True,
+                                 env={**os.environ, "CLAUDE_PROJECT_DIR": d, "HOME": home})
+            self.assertEqual(out.stdout, "")
+            self.assertFalse((Path(home) / ".claude" / "state" / "skill-activation.log").exists())
+
     def test_silent_on_garbage(self):
         out = subprocess.run([sys.executable, str(SCRIPT)], input="{not json", text=True, capture_output=True)
         self.assertEqual(out.returncode, 0)

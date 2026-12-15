@@ -185,7 +185,6 @@ Claude Code 빌트인 명령. 완료 조건을 선언하면 매 턴 후 작은 �
 | **Medium + Strong criteria** | `/confidence-check ≥90%` → `/goal <condition>` → Implement |
 | **Complex + autonomous** | `/feature-planner` → SCAFFOLD 승인 → `/goal <DELIVER condition>` |
 | **Harness Mode** | INTENT → SCAFFOLD → `/goal` (DELIVER 조건) → IMPLEMENT 자율 루프 |
-| **`--safe-mode` 활성** | `/goal` 사용 금지 — safe-mode는 phase별 사용자 승인 요구 |
 
 ---
 

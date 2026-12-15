@@ -1,6 +1,6 @@
-# SuperClaude++ v3.4
+# SuperClaude++ v3.5
 
-Claude Code를 위한 harness-aware 개발 프레임워크 - 44개 스킬, 9개 에이전트, 4개 훅 이벤트 + mod 1개.
+Claude Code를 위한 harness-aware 개발 프레임워크 - 38개 스킬, 8개 에이전트, 4개 훅 이벤트 + mod 1개.
 **모델이 스스로 알 수 없는 것만 문서로 남기고, 사람의 기억에 의존하던 규칙은 훅으로 강제합니다.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -136,7 +136,7 @@ Two-Stage Review ── Stage 1 스펙 준수 → Stage 2 코드 품질(내장 /
 플러그인은 `CLAUDE.md`를 프로젝트 컨텍스트로 로드하지 않으므로 이 5개는 `sync-global.sh`가
 `~/.claude/`에 둡니다.
 
-### Skills (44개)
+### Skills (38개)
 
 스킬 메타데이터는 idle에도 컨텍스트에 상주하므로, 모델이 이미 할 수 있는 것과 Claude Code가
 이미 번들하는 것은 스킬로 두지 않습니다. 남은 기준은 네 가지입니다. 기계 장치나 데이터를
@@ -144,16 +144,14 @@ Two-Stage Review ── Stage 1 스펙 준수 → Stage 2 코드 품질(내장 /
 
 | 그룹 | 스킬 |
 |------|------|
-| **Framework Core** (12) | `confidence-check` `verify` `checkpoint` `tdd` `build-fix` `audit` `gap-analysis` `feature-planner` `learn` `fix-pr` `config-doctor` `eval-harness` |
-| **Review & Critique** (9) | `devils-advocate` `business-panel` `brainstorm` `grill-with-docs` `security-audit` `react-best-practices` `python-best-practices` `composition-patterns` `web-design-guidelines` |
+| **Framework Core** (11) | `confidence-check` `verify` `checkpoint` `tdd` `audit` `gap-analysis` `feature-planner` `learn` `fix-pr` `config-doctor` `eval-harness` |
+| **Review & Critique** (7) | `devils-advocate` `brainstorm` `grill-with-docs` `security-audit` `react-best-practices` `composition-patterns` `web-design-guidelines` |
 | **Design & Frontend** (20) | `ui-ux-pro-max` `frontend-design` + Impeccable 18 (`impeccable` 엔트리 + `shape` `layout` `typeset` `colorize` `animate` `delight` `polish` `critique` `design-audit` `harden` `optimize` `clarify` `distill` `quieter` `bolder` `adapt` `overdrive`) |
-| **Tooling** (3) | `pytest-runner` `uv-package` `sc-help` |
 
-`/sc-help`가 전체 목록을 보여줍니다. 플러그인 스킬의 정식 이름은 `superclaude-plusplus:<name>`이고,
-다른 명령과 겹치지 않으면 `/<name>`만으로도 호출됩니다. 겹치면 기존 명령이 이깁니다 — `help`를
-`sc-help`로 바꾼 이유입니다(`/help`는 Claude Code 자체 명령).
+전체 목록은 Claude Code의 `/skills`가 보여줍니다. 플러그인 스킬의 정식 이름은 `superclaude-plusplus:<name>`이고,
+다른 명령과 겹치지 않으면 `/<name>`만으로도 호출됩니다. 겹치면 기존 명령이 이깁니다.
 
-### Agents (9개)
+### Agents (8개)
 
 에이전트는 frontmatter로 `model`, `tools`, `maxTurns`, `effort`, `isolation`을 선언합니다.
 범용 페르소나(architect, frontend 등)는 하네스의 general-purpose 에이전트와 model
@@ -164,7 +162,6 @@ Two-Stage Review ── Stage 1 스펙 준수 → Stage 2 코드 품질(내장 /
 |-------|------|-------|-----------|------|
 | `security-engineer` | 보안 취약점 분석 (Read-only) | inherit | - | RULES.md 보안 인시던트 에스컬레이션 |
 | `deep-research-agent` | 심층 리서치 (WebFetch/WebSearch) | inherit | - | Deep Research 모드 (`--research`) |
-| `business-panel-experts` | 9인 전문가 패널 전략 분석 | inherit | - | `/business-panel` |
 | `codebase-gc` | dead code·doc 동기화 점검 | haiku | - | Harness 모드 세션 종료 |
 | `generator` / `validator` | 생성(worktree)과 Read-only 검증의 분리 쌍 | sonnet | worktree / - | Orchestration 모드 |
 | `harness-worker` | Harness IMPLEMENT 단계 워커 | sonnet | worktree | Harness 모드 |
@@ -184,7 +181,7 @@ Two-Stage Review ── Stage 1 스펙 준수 → Stage 2 코드 품질(내장 /
 
 | 이벤트 | 훅 | 동작 |
 |--------|-----|------|
-| `UserPromptSubmit` | `skill-matcher.py` | `.claude/skill-rules.json` 23개 규칙과 프롬프트·파일 패턴 매칭 → 스킬 자동 활성화/제안 |
+| `UserPromptSubmit` | `skill-matcher.py` | `.claude/skill-rules.json` 19개 규칙과 프롬프트·파일 패턴 매칭 → 스킬 자동 활성화/제안 |
 | `PostToolUse` (Edit\|Write) | `console-log-check.sh` `auto-format.sh` `convention-check.sh` | console.log 감지, Prettier, CONVENTIONS.md 네이밍 체크 |
 | `PostToolUse` (mcp__*) | `injection-scanner.py` | MCP 응답의 instruction injection·데이터 유출·시크릿 패턴 |
 | `Stop` | `todo-continuation.sh` | 이 세션에 미완료 TODO가 있으면 `decision: block`으로 계속 진행 (최대 10회) |
@@ -210,19 +207,19 @@ Claude Code 2.1.335에서는 내장 플러그인이 체인 위에서 `attributio
 
 ```jsonc
 {
-  "skill": "python-best-practices",
+  "skill": "react-best-practices",
   "mode": "auto",                       // auto: 즉시 실행 | suggest: 확인 후 실행
   "triggers": {
-    "prompt_patterns": ["(리뷰|review|검토).*(python|파이썬|\\.py\\b)"],  // 대상 언어를 함께 언급할 때만
-    "file_patterns": ["*.py"]           // 프로젝트에 해당 파일이 있을 때만
+    "prompt_patterns": ["(리뷰|review|검토).*(react|컴포넌트|\\.tsx\\b|\\.jsx\\b)"],  // 대상을 함께 언급할 때만
+    "file_patterns": ["*.jsx", "*.tsx"]  // 프로젝트에 해당 파일이 있을 때만
   },
   "cooldown": 600                        // 같은 스킬 재발동 간격(초)
 }
 ```
 
-auto 10개: `build-fix` `confidence-check` `verify` `checkpoint` `audit` `brainstorm`
-`react-best-practices` `python-best-practices` `pytest-runner` `web-design-guidelines`.
-suggest 13개: `tdd` `security-audit` `feature-planner` `learn` `impeccable` `ui-ux-pro-max` 등.
+auto 7개: `confidence-check` `verify` `checkpoint` `audit` `brainstorm`
+`react-best-practices` `web-design-guidelines`.
+suggest 12개: `tdd` `security-audit` `feature-planner` `learn` `impeccable` `ui-ux-pro-max` 등.
 auto 활성화는 세션당 15회로 제한되고, suggest는 제한이 없습니다. 제안 강도는
 `--suggest-all`(기본) `--suggest-minimal` `--suggest-off`로 조절합니다.
 
@@ -234,18 +231,13 @@ auto 활성화는 세션당 15회로 제한되고, suggest는 제한이 없습�
 | Deep Research | "조사해줘", "알아봐줘" | `--research` |
 | Introspection | 에러 복구, "내 추론 분석해봐" | `--introspect` |
 | Orchestration | 3개 이상 파일 병렬 작업 | `--orchestrate` |
-| Task Management | 3단계 이상 작업, "정리해" | `--task-manage` |
 | Token Efficiency | 컨텍스트 75% 초과 | `--uc` |
-| Business Panel | `/business-panel` | - |
 | Harness | "에이전트한테 맡겨", "전부 자동으로" | `--harness` |
 
 `--think` `--think-hard` `--ultrathink`는 extended thinking이 상시 켜진 뒤로 토큰 예산이 아니라
-노력 수준 힌트입니다. 상황 모드는 `--ctx dev|review|research`. 전체 정의는 `optional/FLAGS.md`.
+노력 수준 힌트입니다. 전체 정의는 `optional/FLAGS.md`.
 
-**MCP 서버는 번들되지 않습니다.** `--c7` `--seq` `--magic` `--serena` `--tavily` 플래그는
-해당 서버가 프로젝트나 머신에 설치돼 있을 때만 의미가 있고, 미설치 시 폴백
-(WebFetch, `--think-hard`, `/frontend-design`, Grep, WebSearch)은 `optional/MCP_SERVERS.md`에
-있습니다.
+**MCP 서버는 번들되지 않습니다.** 서버별 가이드와 `--c7` 등 MCP 플래그는 v3.5에서 제거했습니다.
 
 ---
 
@@ -344,9 +336,9 @@ superclaude-plusplus/
 ├── NOTICE.md                      # 서드파티 출처·라이선스·미채택 사유
 ├── CHANGELOG.md
 ├── config/settings.json           # 권한, statusLine, language, Agent Teams env, 플러그인 선언 (훅 없음)
-├── .claude/skill-rules.json       # 스킬 자동 활성화 규칙 23개
-├── skills/                        # 44개 (각 SKILL.md)
-├── agents/                        # 9개 (frontmatter: model, tools, maxTurns, effort, isolation)
+├── .claude/skill-rules.json       # 스킬 자동 활성화 규칙 19개
+├── skills/                        # 38개 (각 SKILL.md)
+├── agents/                        # 8개 (frontmatter: model, tools, maxTurns, effort, isolation)
 ├── scripts/
 │   ├── lib/hook-common.sh         # 훅 공통: stdin 파싱, additionalContext / decision:block 출력
 │   ├── skill-matcher.py           # UserPromptSubmit
@@ -360,12 +352,10 @@ superclaude-plusplus/
 ├── tests/
 │   ├── hooks/run.sh  hooks/fixtures/*.json
 │   └── test_skill_matcher.py
-├── optional/                      # 25개 온디맨드 문서
-│   ├── FLAGS.md  CONTEXTS.md  GOAL_PATTERNS.md  OVERENGINEERING_TRAPS.md
+├── optional/                      # 13개 온디맨드 문서
+│   ├── FLAGS.md  GOAL_PATTERNS.md  OVERENGINEERING_TRAPS.md
 │   ├── REASONING_TEMPLATES.md  WORKER_TEMPLATES.md  PROTOCOLS.md  PROJECT_RULES.md
-│   ├── MODE_*.md (8)              # 모드별 상세
-│   ├── MCP_SERVERS.md  MCP_*.md (7)   # MCP 선택 매트릭스, 서버별 가이드, 미설치 폴백
-│   └── BUSINESS_PANEL_EXAMPLES.md
+│   └── MODE_*.md (6)              # 모드별 상세
 ├── templates/                     # PDCA 4종, visual-design
 └── .github/workflows/ci.yml
 ```
@@ -411,6 +401,7 @@ rm -rf ~/.claude/optional
 
 | 버전 | 핵심 |
 |------|------|
+| **3.5** (2026-12) | 쓰이지 않던 것 감축: 미설치 MCP 서버 문서·플래그, 모델 기본 지식과 겹치는 스킬 5종, 비즈니스 패널, 강제 수단 없는 레거시 플래그와 `--ctx` 모드 제거(44 → 38 스킬, 9 → 8 에이전트, optional 25 → 13). skill-matcher가 하네스 생성 프롬프트에 오발화하던 문제 수정 |
 | **3.4** (2026-10) | 공식 플러그인 레이아웃(`.claude-plugin/`, `hooks/hooks.json`, 자체 마켓플레이스)로 전환. 첫 mod(`attribution.text`). Claude Code가 번들하는 스킬 15종·`/note`·컴팩션 훅·no-op echo 훅 제거(60 → 44 스킬, 16 → 10 훅). 훅 상태 파일을 프로젝트 밖으로. 자동 활성화 패턴 조임. **3.4.1** (2026-12): Fable 티어 반영(리뷰·리서치·보안 에이전트 `model: inherit`), `attribution.commit` 설정으로 커밋 서명 제거 강제 |
 | **3.3** (2026-09) | 훅 전부를 Claude Code 훅 계약에 맞게 재작성(이전에는 상당수가 no-op). config-doctor.sh + 훅 계약 테스트 + CI. 공식 플러그인 참조 선언 |
 | **3.1 ~ 3.2** (2026-08) | Build Ladder 8단, 과설계 함정 카탈로그, fluent-korean output style |
@@ -431,14 +422,14 @@ rm -rf ~/.claude/optional
 | 출처 | 가져온 것 |
 |------|-----------|
 | [SuperClaude Framework](https://github.com/SuperClaude-Org/SuperClaude_Framework) | 프레임워크 구조, 모드 시스템 |
-| [Karpathy Guidelines](https://github.com/forrestchang/andrej-karpathy-skills) | 가정 투명성, 서지컬 변경, 단순성 우선 |
+| [Karpathy Guidelines](https://github.com/multica-ai/andrej-karpathy-skills) | 가정 투명성, 서지컬 변경, 단순성 우선 |
 | [OpenAI Harness Engineering](https://openai.com/index/harness-engineering/) | Repository as Knowledge Base, Dependency Flow, Struggle = Signal |
 | [oh-my-agent](https://github.com/first-fluke/oh-my-agent) | 난이도 분기, 추론 템플릿, Cascade Impact Review |
 | [gstack](https://github.com/garrytan/gstack) | Search Before Building(→ Build Ladder), LLM Security Audit |
 | [ponytail](https://github.com/DietrichGebert/ponytail) | Decision Ladder의 조기 종료 구조, 과설계 함정 (개념만) |
-| [everything-claude-code](https://github.com/affaan-m/everything-claude-code) | TDD RED/GREEN Gate, Confidence-Based Review Filtering |
+| [everything-claude-code](https://github.com/affaan-m/ECC) | TDD RED/GREEN Gate, Confidence-Based Review Filtering |
 | [mattpocock/skills](https://github.com/mattpocock/skills) | `/grill-with-docs` 포팅, 인터뷰 행동 규칙 |
-| [Antigravity Kit](https://github.com/vudovn/antigravity-kit) | Brainstorming Questioning Principles |
+| [Antigravity Kit](https://github.com/vudovn/ag-kit) | Brainstorming Questioning Principles |
 | [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | BM25 디자인 인텔리전스 (67 스타일, 96 팔레트, 57 폰트, 100 규칙, 13 스택) |
 | [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | DESIGN.md 130+ 브랜드 컬렉션 |
 | [Impeccable](https://github.com/pbakaus/impeccable) | Design Language 스킬 18개 (Apache 2.0) |
@@ -447,7 +438,7 @@ rm -rf ~/.claude/optional
 | [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) | 플러그인 3종 참조 선언, `/learn` 저장 기준(claude-md-management) |
 | [snflkd/fluent-korean](https://github.com/snflkd/fluent-korean) | 한국어 output style |
 | [cc-statusline](https://www.npmjs.com/package/@chongdashu/cc-statusline) | 상태바 |
-| [claude-code-infrastructure-showcase](https://github.com/diet103/claude-code-infrastructure-showcase), [Ralph](https://github.com/frankbria/ralph-claude-code), [Superpowers](https://github.com/obra/superpowers), [parry](https://github.com/vaporif/parry) | skill-rules 훅 설계, Circuit Breaker, Two-Stage Review, injection scanner 참조 |
+| [claude-code-infrastructure-showcase](https://github.com/diet103/claude-code-infrastructure-showcase), [Ralph](https://github.com/frankbria/ralph-claude-code), [Superpowers](https://github.com/obra/superpowers), [parry](https://github.com/vaporif/parry-guard) | skill-rules 훅 설계, Circuit Breaker, Two-Stage Review, injection scanner 참조 |
 
 ---
 

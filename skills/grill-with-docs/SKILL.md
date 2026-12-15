@@ -136,7 +136,6 @@ ADR 작성은 **세 조건이 모두 참**일 때만 제안한다:
 
 ### Combinations
 
-- `--ctx research` — 더 깊은 외부 자료 조사를 곁들이고 싶을 때
 - `/confidence-check` 후속 — grill 세션 종료 후 정량 검증
 - `/feature-planner` 후속 — grill로 합의된 결정을 phase 계획에 반영
 

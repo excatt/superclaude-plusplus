@@ -5,6 +5,24 @@
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.0.0/)를 따르며,
 [Semantic Versioning](https://semver.org/lang/ko/)을 준수합니다.
 
+## [3.5.0] - 2026-12-15
+
+로컬 기록(훅 로그 562건, 세션 168개)에서 프레임워크 스킬 실행이 6회뿐이었던 것을 근거로, 쓰이지 않는 것을 덜어냈다.
+
+### Removed
+- **MCP 서버 문서·플래그** — `optional/MCP_SERVERS.md`와 서버별 가이드 7개(Context7·Magic·Morphllm·Playwright·Sequential·Serena·Tavily), `--c7` `--seq` `--magic` `--morph` `--serena` `--play` `--tavily` `--all-mcp` `--no-mcp` `--auto-mcp`. 번들하지도 설치돼 있지도 않은 서버의 안내였다. 스킬·에이전트·모드 문서에 흩어진 언급은 내장 도구(WebSearch, WebFetch, LSP 플러그인)로 교체.
+- **모델 기본 지식과 겹치는 스킬 5종** — `uv-package` `pytest-runner` `python-best-practices` `build-fix` `sc-help`. 패키지 매니저 규칙은 `RULES.md`·`CONVENTIONS.md`에 그대로 있고, 스킬 목록은 Claude Code의 `/skills`가 보여준다. `skill-rules.json` 규칙 23 → 19.
+- **Task Management 모드** — `optional/MODE_Task_Management.md`와 `--task-manage`. 문서 전체가 설치돼 있지 않은 Serena의 `write_memory`/`list_memories` 호출을 전제로 했다. 작업 추적은 하네스 내장 기능이 맡는다.
+- **비즈니스 패널** — `business-panel` 스킬, `business-panel-experts` 에이전트, `optional/MODE_Business_Panel.md`, `optional/BUSINESS_PANEL_EXAMPLES.md`.
+- **강제 수단 없는 레거시 플래그** — `--delegate` `--concurrency` `--loop` `--iterations` `--validate` `--safe-mode` `--scope` `--focus` `--auto-agent`, 그리고 `--ctx` 상황 모드와 `optional/CONTEXTS.md`. 반복 실행은 내장 `/loop`·`/goal`이 맡는다.
+
+### Fixed
+- **skill-matcher 오발화** — `<task-notification>`·`<agent-message>`로 시작하는 하네스 생성 프롬프트에도 규칙이 매칭되어, 기록된 활성화 562건 중 265건이 사용자 요청이 아니었다. 이제 건너뛴다.
+- **낡은 출처 표기** — awesome-design-md 브랜드 수(66 → 130+), 이름이 바뀐 upstream 저장소 링크 4개(`affaan-m/ECC`, `multica-ai/andrej-karpathy-skills`, `vudovn/ag-kit`, `vaporif/parry-guard`), `grill-with-docs` 부속 문서의 upstream 경로 이동 주석, NOTICE의 삭제된 `agent-browser` 언급.
+
+### Changed
+- `sync-global.sh`가 `~/.claude/optional/`에 남은 위 문서 12개를 정리한다.
+
 ## [3.4.1] - 2026-12-03
 
 ### Changed
@@ -1060,6 +1078,7 @@ Claude 5 세대(Fable/Opus 5)의 하네스·모델 내재화 행동과 중복되
 
 | 버전 | 날짜 | 주요 변경 |
 |------|------|----------|
+| 3.5.0 | 2026-12-15 | 미사용 감축: MCP 서버 문서·플래그, 모델 기본 지식과 겹치는 스킬 5종, 비즈니스 패널, 레거시 플래그·--ctx 모드 제거(44→38 스킬, 9→8 에이전트), skill-matcher 하네스 프롬프트 오발화 수정 |
 | 3.4.1 | 2026-12-03 | Fable 티어 반영(리뷰·리서치·보안 에이전트 model: inherit, 모델 선택 가이드), attribution.commit 설정으로 커밋 서명 제거 강제, 3.4.0 이후 보안 수정 배포 |
 | 3.4.0 | 2026-10-06 | 공식 플러그인 레이아웃(.claude-plugin/, hooks/hooks.json, 자체 마켓플레이스), 첫 mod(attribution.text), 번들 중복 스킬 15종·/note·no-op 훅 제거(60→44 스킬, 16→10 훅), 훅 상태 파일을 ~/.claude/state로 |
 | 3.3.0 | 2026-09-07 | 훅 계약 전면 수정 (stdin JSON/additionalContext/decision:block), sync-global 스크립트·스킬 설치, config-doctor.sh, 훅 테스트+CI |

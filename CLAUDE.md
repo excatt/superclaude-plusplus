@@ -1,4 +1,4 @@
-# SuperClaude++ v3.4
+# SuperClaude++ v3.5
 
 ## Language
 Response language is the harness `language` setting (`config/settings.json`:
@@ -52,9 +52,7 @@ AI 에이전트가 읽는 디자인 시스템 문서 ([Google Stitch format](htt
 **Usage**: `npx getdesign@latest add {brand}` (130+ brands) | `/ui-ux-pro-max --design-system --persist` | Template: `templates/visual-design.template.md`
 
 ## On-Demand References (`optional/`, load when needed)
-- `FLAGS.md` — behavioral flag definitions (`--think`, `--uc`, `--delegate`, ...)
-- `CONTEXTS.md` — DEV/REVIEW/RESEARCH/PLANNING context modes
-- `MCP_SERVERS.md` — MCP server selection matrix; per-server guides in `MCP_*.md`
+- `FLAGS.md` — behavioral flag definitions (`--think`, `--uc`, `--suggest-*`, ...)
 - `GOAL_PATTERNS.md` — `/goal` condition patterns, anti-patterns, `/loop` vs `/goal`
 - `OVERENGINEERING_TRAPS.md` — Build Ladder application rules + rung 3 native-feature catalog
 - `REASONING_TEMPLATES.md` — structured reasoning (debugging, architecture, performance)

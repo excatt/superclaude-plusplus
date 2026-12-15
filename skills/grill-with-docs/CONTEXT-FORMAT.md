@@ -1,5 +1,5 @@
 <!--
-출처: https://github.com/mattpocock/skills/blob/main/skills/engineering/grill-with-docs/CONTEXT-FORMAT.md
+출처: https://github.com/mattpocock/skills/blob/main/skills/engineering/grill-with-docs/CONTEXT-FORMAT.md (통합 당시 경로. 현재 upstream에서는 `skills/engineering/domain-modeling/GLOSSARY-FORMAT.md`로 대체)
 원본 라이선스: MIT (Copyright (c) 2026 Matt Pocock) — LICENSE 참조
 SuperClaude++ 통합 시 한국어 가이드 및 우리 도메인 예시를 보강함.
 -->

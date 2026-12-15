@@ -174,6 +174,5 @@ Each commit is a verification artifact.
 
 ## Related Skills
 
-- `/pytest-runner` - Python test execution
 - `/verify` - Post-implementation verification
 - `/confidence-check` - Pre-implementation assessment

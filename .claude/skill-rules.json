@@ -2,24 +2,6 @@
   "version": "2.0",
   "rules": [
     {
-      "skill": "build-fix",
-      "mode": "auto",
-      "triggers": {
-        "prompt_patterns": [
-          "error TS\\d+",
-          "Build failed",
-          "compile error",
-          "빌드 에러",
-          "빌드 실패",
-          "컴파일 에러",
-          "에러 났어",
-          "안 돌아가",
-          "빌드 안 돼"
-        ]
-      },
-      "cooldown": 300
-    },
-    {
       "skill": "confidence-check",
       "mode": "auto",
       "triggers": {
@@ -82,20 +64,6 @@
         "file_patterns": [
           "*.jsx",
           "*.tsx"
-        ]
-      },
-      "cooldown": 600
-    },
-    {
-      "skill": "python-best-practices",
-      "mode": "auto",
-      "triggers": {
-        "prompt_patterns": [
-          "(리뷰|review|검토).*(python|파이썬|\\.py\\b)",
-          "(python|파이썬|\\.py\\b).*(리뷰|review|검토)"
-        ],
-        "file_patterns": [
-          "*.py"
         ]
       },
       "cooldown": 600
@@ -292,41 +260,6 @@
         ]
       },
       "message": "💡 /composition-patterns — 컴포넌트 합성 패턴? (Y/n)"
-    },
-    {
-      "skill": "pytest-runner",
-      "mode": "auto",
-      "triggers": {
-        "prompt_patterns": [
-          "pytest",
-          "run tests",
-          "테스트 실행",
-          "파이테스트",
-          "테스트 돌려"
-        ],
-        "file_patterns": [
-          "*.py"
-        ]
-      },
-      "cooldown": 0
-    },
-    {
-      "skill": "uv-package",
-      "mode": "suggest",
-      "triggers": {
-        "prompt_patterns": [
-          "uv add",
-          "uv sync",
-          "uv init",
-          "패키지 추가",
-          "의존성",
-          "패키지 설치"
-        ],
-        "file_patterns": [
-          "pyproject.toml"
-        ]
-      },
-      "message": "💡 /uv-package — uv 패키지 관리? (Y/n)"
     },
     {
       "skill": "devils-advocate",
